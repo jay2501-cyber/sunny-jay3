@@ -86,7 +86,7 @@
           <div class="hero-quick-links" aria-label="공식 포털 빠른 이동">
             <button type="button" class="quick-portal-chip is-primary" data-view-jump="alio">
               <span class="chip-dot"></span>
-              <span>ALIO 공공기관 현황 (342)</span>
+              <span>ALIO 공공기관 현황 (356)</span>
               <span class="ext-arrow" aria-hidden="true">→</span>
             </button>
             <a class="quick-portal-chip" href="https://job.alio.go.kr" target="_blank" rel="noopener noreferrer">
@@ -352,17 +352,17 @@
         <div class="alio-head">
           <div>
             <div class="alio-eyebrow-row">
-              <span class="pill pill-type" id="alio-base-year">2026년 지정 기준</span>
+              <span class="pill pill-type" id="alio-base-year">2026년도 공시 기준</span>
               <span class="alio-coverage-note" id="alio-coverage-note"></span>
             </div>
-            <h2>ALIO 공공기관 지정 현황 &amp; 리스트</h2>
-            <p>공기업(시장형·준시장형), 준정부기관(기금관리형·위탁집행형), 주요 기타공공기관을 유형·주무부처·지역별로 조회하고 ALIO 공시·잡알리오 채용공고로 바로 이동하세요.</p>
+            <h2>ALIO 공공기관 일반현황 전수 조회 (356개)</h2>
+            <p>유형·주무부처·소재지(시/도)·분야·부설기관 여부로 2026년 ALIO 전체 공공기관을 필터 조회하고, 기관명을 클릭해 설립목적·주요기능·경영전략·연혁·기관장 정보까지 기업분석하세요.</p>
           </div>
           <div class="alio-head-actions">
             <a class="btn btn-secondary btn-sm" href="https://www.alio.go.kr/item/itemOrganList.do" target="_blank" rel="noopener noreferrer">
-              ALIO 공식 전체현황 ↗
+              ALIO 공식 포털 ↗
             </a>
-            <label class="btn btn-secondary btn-sm file-upload-btn" for="input-alio-csv" title="ALIO에서 내려받은 CSV 파일 업로드">
+            <label class="btn btn-secondary btn-sm file-upload-btn" for="input-alio-csv" title="추가 CSV 파일 가져오기">
               CSV 불러오기
               <input type="file" id="input-alio-csv" accept=".csv,.tsv,text/csv" hidden />
             </label>
@@ -391,14 +391,18 @@
             <input
               type="search"
               id="alio-search"
-              placeholder="기관명, 영문약칭(KEPCO·LH·NHIS), 주무부처, 소재지 검색..."
-              aria-label="공공기관 검색"
+              placeholder="기관명, 주무부처, 소재지, 설립목적, 주요기능, 경영전략, 기관장, 상위기관 통합 검색..."
+              aria-label="공공기관 통합 검색"
             />
           </div>
 
           <div class="filter-controls">
             <select id="alio-filter-ministry" aria-label="주무부처 필터">
               <option value="all">주무부처 전체</option>
+            </select>
+
+            <select id="alio-filter-city" aria-label="소재지 시/도 필터">
+              <option value="all">소재지(시/도) 전체</option>
             </select>
 
             <select id="alio-filter-category" aria-label="분야 필터">
@@ -411,21 +415,20 @@
               <option value="IT·방송·통신">IT·방송·통신</option>
             </select>
 
-            <select id="alio-filter-region" aria-label="본사 권역 필터">
-              <option value="all">본사 권역 전체</option>
-              <option value="수도권">수도권 (서울·경기·인천)</option>
-              <option value="강원">강원권</option>
-              <option value="충청">충청권 (대전·세종·충북·충남)</option>
-              <option value="영남">영남권 (부산·대구·울산·경북·경남)</option>
-              <option value="호남">호남권 (광주·전북·전남)</option>
-              <option value="제주">제주권</option>
+            <select id="alio-filter-affiliate" aria-label="본기관 및 부설기관 구분">
+              <option value="all">기관구분 전체 (본기관+부설)</option>
+              <option value="main">본기관만 (343)</option>
+              <option value="affiliate">부설기관만 (13)</option>
             </select>
 
             <select id="alio-sort" aria-label="기관 정렬 기준">
+              <option value="no-asc">공시 번호순</option>
               <option value="type-asc">기관유형순</option>
               <option value="name-asc">기관명 가나다순</option>
               <option value="ministry-asc">주무부처순</option>
-              <option value="location-asc">소재지순</option>
+              <option value="city-asc">소재지순</option>
+              <option value="est-desc">설립일 최신순</option>
+              <option value="est-asc">설립일 오래된순</option>
             </select>
 
             <label class="toggle-chip" for="alio-fav-only">
@@ -441,15 +444,23 @@
             <span id="alio-results-count">검색 결과 <strong>0</strong>개 기관</span>
             <button type="button" class="link-btn is-muted" id="btn-alio-reset" hidden>필터 초기화</button>
           </div>
-          <div class="layout-switch" role="group" aria-label="ALIO 목록 보기 방식">
-            <button type="button" class="alio-layout-btn is-active" data-alio-layout="table" aria-pressed="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-              <span>현황표</span>
-            </button>
-            <button type="button" class="alio-layout-btn" data-alio-layout="grid" aria-pressed="false">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-              <span>카드형</span>
-            </button>
+          <div class="alio-results-right">
+            <select id="alio-page-size" class="page-size-select" aria-label="페이지당 표시 개수">
+              <option value="30">30개씩 보기</option>
+              <option value="50" selected>50개씩 보기</option>
+              <option value="100">100개씩 보기</option>
+              <option value="9999">전체 보기</option>
+            </select>
+            <div class="layout-switch" role="group" aria-label="ALIO 목록 보기 방식">
+              <button type="button" class="alio-layout-btn is-active" data-alio-layout="table" aria-pressed="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>현황표</span>
+              </button>
+              <button type="button" class="alio-layout-btn" data-alio-layout="grid" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>카드형</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -459,12 +470,12 @@
             <thead>
               <tr>
                 <th scope="col" class="col-star">★</th>
-                <th scope="col">기관명</th>
+                <th scope="col">기관명 / 설립일</th>
                 <th scope="col">기관유형</th>
                 <th scope="col">주무부처</th>
-                <th scope="col">분야</th>
-                <th scope="col">본사 소재지</th>
-                <th scope="col" class="col-alio-actions">공시 · 채용 · 연동</th>
+                <th scope="col">소재지</th>
+                <th scope="col">기관장</th>
+                <th scope="col" class="col-alio-actions">상세분석 · 공시 · 연동</th>
               </tr>
             </thead>
             <tbody id="alio-table-body"></tbody>
@@ -473,6 +484,9 @@
 
         <!-- ALIO 카드 뷰 -->
         <div class="alio-card-grid" id="alio-card-grid" hidden></div>
+
+        <!-- 페이지네이션 -->
+        <nav class="pagination-bar" id="alio-pagination" aria-label="ALIO 기관 목록 페이지 이동" hidden></nav>
 
         <!-- ALIO 빈 상태 -->
         <div class="empty-state card" id="alio-empty" hidden>
@@ -928,6 +942,49 @@
           <button type="submit" class="btn btn-primary">추가하기</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 6: ALIO 기관 상세 · 기업분석 모달
+       ========================================================= -->
+  <div class="modal-backdrop" id="alio-detail-modal" role="dialog" aria-modal="true" aria-labelledby="alio-detail-name" hidden>
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <div class="detail-head-meta">
+          <div class="detail-badges" id="alio-detail-badges"></div>
+          <h2 id="alio-detail-name">기관 상세 정보</h2>
+          <p class="alio-detail-sub" id="alio-detail-sub"></p>
+        </div>
+        <div class="detail-head-actions">
+          <button type="button" class="btn btn-icon star-toggle-btn" id="alio-detail-fav-btn" aria-label="관심기관 즐겨찾기" title="관심기관">☆</button>
+          <button type="button" class="btn btn-icon modal-close" data-close-modal="alio-detail-modal" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body alio-detail-body">
+        <!-- 핵심 메타정보 요약 -->
+        <dl class="detail-meta-grid alio-detail-meta" id="alio-detail-meta"></dl>
+
+        <!-- 상세 탭 네비게이션 -->
+        <div class="alio-detail-tabs" role="tablist" aria-label="기관 상세 항목" id="alio-detail-tabs">
+          <button type="button" class="alio-dtab is-active" data-dtab="overview" role="tab" aria-selected="true">설립목적 · 주요기능</button>
+          <button type="button" class="alio-dtab" data-dtab="strategy" role="tab" aria-selected="false">경영목표 및 전략</button>
+          <button type="button" class="alio-dtab" data-dtab="history" role="tab" aria-selected="false">기관연혁</button>
+          <button type="button" class="alio-dtab" data-dtab="ceo" role="tab" aria-selected="false">기관장 경력 · 설립근거</button>
+        </div>
+
+        <!-- 탭 콘텐츠 -->
+        <div class="alio-detail-panel" id="alio-detail-panel"></div>
+      </div>
+
+      <div class="modal-footer modal-footer-between">
+        <div class="alio-detail-ext" id="alio-detail-ext"></div>
+        <div class="footer-right-actions">
+          <button type="button" class="btn btn-primary" id="alio-detail-reg-btn">+ 이 기관 공고 등록</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="alio-detail-modal">닫기</button>
+        </div>
+      </div>
     </div>
   </div>
 

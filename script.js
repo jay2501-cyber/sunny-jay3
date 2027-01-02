@@ -417,11 +417,16 @@
       type: "전체", // 전체 | 공기업 | 준정부기관 | 시장형 공기업 | 준시장형 공기업 | 기금관리형 준정부 | 위탁집행형 준정부 | 기타공공기관
       search: "",
       ministry: "all",
+      city: "all",
       category: "all",
-      region: "all",
-      sort: "type-asc",
+      affiliate: "all", // all | main | affiliate
+      sort: "no-asc",
       favOnly: false,
       layout: "table", // table | grid
+      page: 1,
+      pageSize: 50,
+      activeOrgId: null,
+      activeDetailTab: "overview",
     },
     calendar: {
       year: today.getFullYear(),
@@ -1049,18 +1054,76 @@
     return "기타공공기관";
   }
 
+  function formatCompactDate(str) {
+    const clean = String(str || "").replace(/\D/g, "");
+    if (clean.length === 8) {
+      return `${clean.slice(0, 4)}.${clean.slice(4, 6)}.${clean.slice(6, 8)}`;
+    }
+    const trimmed = String(str || "").trim();
+    return trimmed && trimmed !== "-" ? trimmed : "-";
+  }
+
+  function formatCeoTerm(str) {
+    const raw = String(str || "").trim();
+    if (!raw || raw === "-") return "-";
+    const parts = raw.split("-").map((p) => p.trim()).filter(Boolean);
+    if (parts.length === 2) {
+      return `${formatCompactDate(parts[0])} ~ ${formatCompactDate(parts[1])}`;
+    }
+    return formatCompactDate(raw);
+  }
+
+  function formatAlioMultiline(str) {
+    const raw = String(str || "")
+      .replace(/&cr;/gi, "\n")
+      .replace(/\r\n/g, "\n")
+      .replace(/\r/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    return raw && raw !== "-" ? raw : "";
+  }
+
+  function getAlioCity(org) {
+    return org.city || org.location || org.region || "-";
+  }
+
   function populateAlioMinistryOptions(allOrgs) {
     const sel = document.getElementById("alio-filter-ministry");
     if (!sel) return;
     const prev = state.alio.ministry;
-    const ministries = Array.from(
-      new Set(allOrgs.map((o) => o.ministry).filter(Boolean))
-    ).sort((a, b) => a.localeCompare(b, "ko"));
+    const counts = new Map();
+    for (const o of allOrgs) {
+      if (!o.ministry || o.ministry === "-") continue;
+      counts.set(o.ministry, (counts.get(o.ministry) || 0) + 1);
+    }
+    const ministries = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b, "ko"));
 
     sel.innerHTML =
       `<option value="all">주무부처 전체 (${ministries.length})</option>` +
-      ministries.map((m) => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
+      ministries
+        .map((m) => `<option value="${escapeHTML(m)}">${escapeHTML(m)} (${counts.get(m)})</option>`)
+        .join("");
     sel.value = ministries.includes(prev) ? prev : "all";
+  }
+
+  function populateAlioCityOptions(allOrgs) {
+    const sel = document.getElementById("alio-filter-city");
+    if (!sel) return;
+    const prev = state.alio.city;
+    const counts = new Map();
+    for (const o of allOrgs) {
+      const city = getAlioCity(o);
+      if (!city || city === "-") continue;
+      counts.set(city, (counts.get(city) || 0) + 1);
+    }
+    const cities = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b, "ko"));
+
+    sel.innerHTML =
+      `<option value="all">소재지(시/도) 전체 (${cities.length})</option>` +
+      cities
+        .map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)} (${counts.get(c)})</option>`)
+        .join("");
+    sel.value = cities.includes(prev) ? prev : "all";
   }
 
   function getFilteredAlioInstitutions(allOrgs) {
@@ -1076,13 +1139,32 @@
         return false;
       }
 
+      if (af.affiliate === "main" && org.isAffiliate) return false;
+      if (af.affiliate === "affiliate" && !org.isAffiliate) return false;
       if (af.ministry !== "all" && org.ministry !== af.ministry) return false;
+      if (af.city !== "all" && getAlioCity(org) !== af.city) return false;
       if (af.category !== "all" && org.category !== af.category) return false;
-      if (af.region !== "all" && org.region !== af.region) return false;
       if (af.favOnly && !state.alioFavs.has(org.id)) return false;
 
       if (q) {
-        const hay = [org.name, org.alias, org.type, org.ministry, org.category, org.location, org.region]
+        const hay = [
+          org.name,
+          org.alias,
+          org.type,
+          org.rawType,
+          org.ministry,
+          org.category,
+          org.city,
+          org.location,
+          org.region,
+          org.address,
+          org.ceo,
+          org.parent,
+          org.purpose,
+          org.functions,
+          org.strategy,
+          org.basis,
+        ]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
@@ -1093,6 +1175,12 @@
 
     filtered.sort((a, b) => {
       switch (af.sort) {
+        case "no-asc": {
+          const na = typeof a.no === "number" ? a.no : 9999;
+          const nb = typeof b.no === "number" ? b.no : 9999;
+          if (na !== nb) return na - nb;
+          return a.name.localeCompare(b.name, "ko");
+        }
         case "type-asc": {
           const ta = ALIO_TYPE_ORDER[a.type] || 99;
           const tb = ALIO_TYPE_ORDER[b.type] || 99;
@@ -1103,8 +1191,20 @@
           return a.name.localeCompare(b.name, "ko");
         case "ministry-asc":
           return (a.ministry || "").localeCompare(b.ministry || "", "ko") || a.name.localeCompare(b.name, "ko");
-        case "location-asc":
-          return (a.location || "").localeCompare(b.location || "", "ko") || a.name.localeCompare(b.name, "ko");
+        case "city-asc":
+          return getAlioCity(a).localeCompare(getAlioCity(b), "ko") || a.name.localeCompare(b.name, "ko");
+        case "est-desc": {
+          const ea = String(a.established || "").replace(/\D/g, "") || "00000000";
+          const eb = String(b.established || "").replace(/\D/g, "") || "00000000";
+          if (ea !== eb) return eb.localeCompare(ea);
+          return a.name.localeCompare(b.name, "ko");
+        }
+        case "est-asc": {
+          const ea = String(a.established || "").replace(/\D/g, "") || "99999999";
+          const eb = String(b.established || "").replace(/\D/g, "") || "99999999";
+          if (ea !== eb) return ea.localeCompare(eb);
+          return a.name.localeCompare(b.name, "ko");
+        }
         default:
           return 0;
       }
@@ -1119,34 +1219,75 @@
       af.type !== "전체" ||
       af.search.trim() !== "" ||
       af.ministry !== "all" ||
+      af.city !== "all" ||
       af.category !== "all" ||
-      af.region !== "all" ||
+      af.affiliate !== "all" ||
       af.favOnly
     );
+  }
+
+  function renderAlioPagination(totalItems, totalPages, currentPage) {
+    const nav = document.getElementById("alio-pagination");
+    if (!nav) return;
+    if (totalItems === 0 || totalPages <= 1) {
+      nav.hidden = true;
+      nav.innerHTML = "";
+      return;
+    }
+
+    const pages = [];
+    const addPage = (p) => {
+      if (!pages.includes(p)) pages.push(p);
+    };
+
+    addPage(1);
+    for (let p = Math.max(2, currentPage - 2); p <= Math.min(totalPages - 1, currentPage + 2); p++) {
+      addPage(p);
+    }
+    if (totalPages > 1) addPage(totalPages);
+    pages.sort((a, b) => a - b);
+
+    const html = [];
+    html.push(
+      `<button type="button" class="page-btn" data-alio-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>이전</button>`
+    );
+
+    let prev = 0;
+    for (const p of pages) {
+      if (prev && p - prev > 1) {
+        html.push(`<span class="page-ellipsis">…</span>`);
+      }
+      html.push(
+        `<button type="button" class="page-btn ${p === currentPage ? "is-active" : ""}" data-alio-page="${p}" aria-current="${p === currentPage ? "page" : "false"}">${p}</button>`
+      );
+      prev = p;
+    }
+
+    html.push(
+      `<button type="button" class="page-btn" data-alio-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>다음</button>`
+    );
+
+    nav.innerHTML = html.join("");
+    nav.hidden = false;
   }
 
   function renderAlioView() {
     const allOrgs = getAllAlioInstitutions();
     const official = window.ALIO_OFFICIAL_STATS || {
-      baseYear: "2026년 지정 기준",
-      total: 342,
+      baseYear: "2026년도 공시 기준",
+      total: 356,
+      mainCount: 343,
+      affiliateCount: 13,
       publicCorp: 30,
       marketCorp: 14,
       quasiMarketCorp: 16,
-      quasiGov: 58,
+      quasiGov: 61,
       fundGov: 12,
-      commissionedGov: 46,
-      otherPublic: 254,
+      commissionedGov: 49,
+      otherPublic: 265,
     };
 
-    const yearEl = document.getElementById("alio-base-year");
-    const covEl = document.getElementById("alio-coverage-note");
-    if (yearEl) yearEl.textContent = `ALIO ${official.baseYear}`;
-    if (covEl) {
-      covEl.textContent = `현재 홈피 수록 ${allOrgs.length}개 (공기업 30개 전수 · 기금관리형 12개 전수 포함 / 공식 지정 총 ${official.total}개)`;
-    }
-
-    // Loaded counts per type
+    // Loaded counts per type & affiliate status
     const loadedCounts = {
       전체: allOrgs.length,
       "시장형 공기업": 0,
@@ -1155,34 +1296,53 @@
       "위탁집행형 준정부": 0,
       기타공공기관: 0,
     };
+    let mainCount = 0;
+    let affiliateCount = 0;
     for (const org of allOrgs) {
       if (loadedCounts[org.type] !== undefined) loadedCounts[org.type]++;
+      if (org.isAffiliate) affiliateCount++;
+      else mainCount++;
     }
 
-    // Summary KPI cards
+    const publicCorpCount = loadedCounts["시장형 공기업"] + loadedCounts["준시장형 공기업"];
+    const quasiGovCount = loadedCounts["기금관리형 준정부"] + loadedCounts["위탁집행형 준정부"];
+
+    const yearEl = document.getElementById("alio-base-year");
+    const covEl = document.getElementById("alio-coverage-note");
+    if (yearEl) yearEl.textContent = `ALIO ${official.baseYear}`;
+    if (covEl) {
+      covEl.textContent = `총 ${allOrgs.length}개 전수 수록 · 본기관 ${mainCount}개 + 부설기관 ${affiliateCount}개`;
+    }
+
+    // Summary KPI cards (6 cards)
     const statGrid = document.getElementById("alio-stat-grid");
     if (statGrid) {
       const af = state.alio;
       statGrid.innerHTML = `
-        <button type="button" class="alio-stat-card ${af.type === "전체" && !af.favOnly ? "is-active" : ""}" data-alio-stat="전체">
-          <span class="alio-stat-label">ALIO 지정 전체</span>
-          <span class="alio-stat-num">${official.total}<small>개</small></span>
-          <span class="alio-stat-sub">수록 ${allOrgs.length}개 · CSV로 전수 연동</span>
+        <button type="button" class="alio-stat-card ${af.type === "전체" && af.affiliate === "all" && !af.favOnly ? "is-active" : ""}" data-alio-stat="전체">
+          <span class="alio-stat-label">ALIO 전체</span>
+          <span class="alio-stat-num">${allOrgs.length}<small>개</small></span>
+          <span class="alio-stat-sub">본기관 ${mainCount} · 부설 ${affiliateCount}</span>
         </button>
         <button type="button" class="alio-stat-card ${af.type === "공기업" ? "is-active" : ""}" data-alio-stat="공기업">
-          <span class="alio-stat-label">공기업 (시장·준시장)</span>
-          <span class="alio-stat-num">${official.publicCorp}<small>개</small></span>
-          <span class="alio-stat-sub">시장형 ${official.marketCorp} · 준시장형 ${official.quasiMarketCorp} (전수)</span>
+          <span class="alio-stat-label">공기업</span>
+          <span class="alio-stat-num">${publicCorpCount}<small>개</small></span>
+          <span class="alio-stat-sub">시장형 ${loadedCounts["시장형 공기업"]} · 준시장형 ${loadedCounts["준시장형 공기업"]}</span>
         </button>
         <button type="button" class="alio-stat-card ${af.type === "준정부기관" ? "is-active" : ""}" data-alio-stat="준정부기관">
           <span class="alio-stat-label">준정부기관</span>
-          <span class="alio-stat-num">${official.quasiGov}<small>개</small></span>
-          <span class="alio-stat-sub">기금 ${official.fundGov} · 위탁 ${official.commissionedGov} (수록 ${loadedCounts["기금관리형 준정부"] + loadedCounts["위탁집행형 준정부"]})</span>
+          <span class="alio-stat-num">${quasiGovCount}<small>개</small></span>
+          <span class="alio-stat-sub">기금 ${loadedCounts["기금관리형 준정부"]} · 위탁 ${loadedCounts["위탁집행형 준정부"]}</span>
         </button>
         <button type="button" class="alio-stat-card ${af.type === "기타공공기관" ? "is-active" : ""}" data-alio-stat="기타공공기관">
           <span class="alio-stat-label">기타공공기관</span>
-          <span class="alio-stat-num">${official.otherPublic}<small>개</small></span>
-          <span class="alio-stat-sub">국책은행·항만·출연연 등 핵심 ${loadedCounts["기타공공기관"]}개</span>
+          <span class="alio-stat-num">${loadedCounts["기타공공기관"]}<small>개</small></span>
+          <span class="alio-stat-sub">연구·금융·병원·진흥원 등</span>
+        </button>
+        <button type="button" class="alio-stat-card ${af.affiliate === "affiliate" ? "is-active" : ""}" data-alio-stat="affiliate">
+          <span class="alio-stat-label">부설기관</span>
+          <span class="alio-stat-num">${affiliateCount}<small>개</small></span>
+          <span class="alio-stat-sub">상위기관 소속 부설 연구기관</span>
         </button>
         <button type="button" class="alio-stat-card ${af.favOnly ? "is-active" : ""}" data-alio-stat="fav">
           <span class="alio-stat-label">★ 내 관심 기관</span>
@@ -1192,24 +1352,25 @@
       `;
     }
 
-    // Proportional distribution bar (official 342 breakdown)
+    // Proportional distribution bar
     const distBar = document.getElementById("alio-dist-bar");
     const distLegend = document.getElementById("alio-dist-legend");
     if (distBar && distLegend) {
-      const pct = (n) => ((n / official.total) * 100).toFixed(1);
+      const denom = allOrgs.length || official.total || 1;
+      const pct = (n) => ((n / denom) * 100).toFixed(1);
       distBar.innerHTML = `
-        <div class="alio-dist-seg seg-market" style="width:${pct(official.marketCorp)}%" title="시장형 공기업 ${official.marketCorp}개"></div>
-        <div class="alio-dist-seg seg-quasi-market" style="width:${pct(official.quasiMarketCorp)}%" title="준시장형 공기업 ${official.quasiMarketCorp}개"></div>
-        <div class="alio-dist-seg seg-fund" style="width:${pct(official.fundGov)}%" title="기금관리형 준정부 ${official.fundGov}개"></div>
-        <div class="alio-dist-seg seg-commissioned" style="width:${pct(official.commissionedGov)}%" title="위탁집행형 준정부 ${official.commissionedGov}개"></div>
-        <div class="alio-dist-seg seg-other" style="width:${pct(official.otherPublic)}%" title="기타공공기관 ${official.otherPublic}개"></div>
+        <div class="alio-dist-seg seg-market" style="width:${pct(loadedCounts["시장형 공기업"])}%" title="시장형 공기업 ${loadedCounts["시장형 공기업"]}개"></div>
+        <div class="alio-dist-seg seg-quasi-market" style="width:${pct(loadedCounts["준시장형 공기업"])}%" title="준시장형 공기업 ${loadedCounts["준시장형 공기업"]}개"></div>
+        <div class="alio-dist-seg seg-fund" style="width:${pct(loadedCounts["기금관리형 준정부"])}%" title="기금관리형 준정부 ${loadedCounts["기금관리형 준정부"]}개"></div>
+        <div class="alio-dist-seg seg-commissioned" style="width:${pct(loadedCounts["위탁집행형 준정부"])}%" title="위탁집행형 준정부 ${loadedCounts["위탁집행형 준정부"]}개"></div>
+        <div class="alio-dist-seg seg-other" style="width:${pct(loadedCounts["기타공공기관"])}%" title="기타공공기관 ${loadedCounts["기타공공기관"]}개"></div>
       `;
       distLegend.innerHTML = `
-        <span><i class="legend-dot seg-market"></i> 시장형 공기업 ${official.marketCorp}개 (${pct(official.marketCorp)}%)</span>
-        <span><i class="legend-dot seg-quasi-market"></i> 준시장형 공기업 ${official.quasiMarketCorp}개 (${pct(official.quasiMarketCorp)}%)</span>
-        <span><i class="legend-dot seg-fund"></i> 기금관리형 ${official.fundGov}개 (${pct(official.fundGov)}%)</span>
-        <span><i class="legend-dot seg-commissioned"></i> 위탁집행형 ${official.commissionedGov}개 (${pct(official.commissionedGov)}%)</span>
-        <span><i class="legend-dot seg-other"></i> 기타공공기관 ${official.otherPublic}개 (${pct(official.otherPublic)}%)</span>
+        <span><i class="legend-dot seg-market"></i> 시장형 공기업 ${loadedCounts["시장형 공기업"]}개 (${pct(loadedCounts["시장형 공기업"])}%)</span>
+        <span><i class="legend-dot seg-quasi-market"></i> 준시장형 공기업 ${loadedCounts["준시장형 공기업"]}개 (${pct(loadedCounts["준시장형 공기업"])}%)</span>
+        <span><i class="legend-dot seg-fund"></i> 기금관리형 ${loadedCounts["기금관리형 준정부"]}개 (${pct(loadedCounts["기금관리형 준정부"])}%)</span>
+        <span><i class="legend-dot seg-commissioned"></i> 위탁집행형 ${loadedCounts["위탁집행형 준정부"]}개 (${pct(loadedCounts["위탁집행형 준정부"])}%)</span>
+        <span><i class="legend-dot seg-other"></i> 기타공공기관 ${loadedCounts["기타공공기관"]}개 (${pct(loadedCounts["기타공공기관"])}%)</span>
       `;
     }
 
@@ -1228,8 +1389,17 @@
     }
 
     populateAlioMinistryOptions(allOrgs);
+    populateAlioCityOptions(allOrgs);
 
     const filtered = getFilteredAlioInstitutions(allOrgs);
+    const pageSize = Number(state.alio.pageSize) || 50;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (state.alio.page > totalPages) state.alio.page = totalPages;
+    if (state.alio.page < 1) state.alio.page = 1;
+
+    const startIdx = (state.alio.page - 1) * pageSize;
+    const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
     const countEl = document.getElementById("alio-results-count");
     const resetBtn = document.getElementById("btn-alio-reset");
     const tableWrap = document.getElementById("alio-table-wrap");
@@ -1237,19 +1407,24 @@
     const cardGrid = document.getElementById("alio-card-grid");
     const emptyEl = document.getElementById("alio-empty");
 
-    const groupSuffix =
-      state.alio.type === "공기업"
-        ? " · 공기업 전체(시장+준시장)"
-        : state.alio.type === "준정부기관"
-        ? " · 준정부기관 전체(기금+위탁)"
-        : "";
-    countEl.innerHTML = `검색 결과 <strong>${filtered.length}</strong>개 기관${groupSuffix}`;
+    const suffixes = [];
+    if (state.alio.type === "공기업") suffixes.push("공기업 전체");
+    else if (state.alio.type === "준정부기관") suffixes.push("준정부기관 전체");
+    if (state.alio.affiliate === "affiliate") suffixes.push("부설기관만");
+    else if (state.alio.affiliate === "main") suffixes.push("본기관만");
+    if (filtered.length > pageSize) {
+      suffixes.push(`${startIdx + 1}~${startIdx + pageItems.length} 표시`);
+    }
+
+    const suffixStr = suffixes.length ? ` · ${suffixes.join(" · ")}` : "";
+    countEl.innerHTML = `검색 결과 <strong>${filtered.length}</strong>개 기관${suffixStr}`;
     resetBtn.hidden = !hasActiveAlioFilters();
 
     if (filtered.length === 0) {
       tableWrap.hidden = true;
       cardGrid.hidden = true;
       emptyEl.hidden = false;
+      renderAlioPagination(0, 0, 1);
       return;
     }
 
@@ -1258,12 +1433,14 @@
     if (state.alio.layout === "table") {
       tableWrap.hidden = false;
       cardGrid.hidden = true;
-      tableBody.innerHTML = filtered.map(renderAlioRowHTML).join("");
+      tableBody.innerHTML = pageItems.map(renderAlioRowHTML).join("");
     } else {
       tableWrap.hidden = true;
       cardGrid.hidden = false;
-      cardGrid.innerHTML = filtered.map(renderAlioCardHTML).join("");
+      cardGrid.innerHTML = pageItems.map(renderAlioCardHTML).join("");
     }
+
+    renderAlioPagination(filtered.length, totalPages, state.alio.page);
   }
 
   function buildAlioLinks(org) {
@@ -1279,6 +1456,12 @@
     const isFav = state.alioFavs.has(org.id);
     const typeCls = getAlioTypeClass(org.type);
     const { alioUrl, jobAlioUrl, homeUrl } = buildAlioLinks(org);
+    const estDate = formatCompactDate(org.established);
+    const ceoLabel = org.ceo && org.ceo !== "-" ? org.ceo : "공석";
+    const subMeta = [];
+    if (estDate !== "-") subMeta.push(`설립 ${estDate}`);
+    if (org.isAffiliate && org.parent) subMeta.push(`상위: ${org.parent}`);
+    else if (org.category) subMeta.push(org.category);
 
     return `
       <tr>
@@ -1288,18 +1471,22 @@
           </button>
         </td>
         <td>
-          <div class="alio-org-cell">
-            <span class="alio-org-name">${escapeHTML(org.name)}</span>
-            ${org.alias ? `<span class="alio-org-alias">${escapeHTML(org.alias)}</span>` : ""}
-          </div>
+          <button type="button" class="alio-org-btn" data-alio-detail="${escapeHTML(org.id)}" title="클릭해 기업분석 상세 보기">
+            <span class="alio-org-name">
+              ${escapeHTML(org.name)}
+              ${org.isAffiliate ? `<span class="pill-affiliate">부설</span>` : ""}
+            </span>
+            <span class="alio-org-alias">${escapeHTML(subMeta.join(" · ") || org.alias || "-")}</span>
+          </button>
         </td>
         <td><span class="org-type-badge ${typeCls}">${escapeHTML(org.type)}</span></td>
         <td>${escapeHTML(org.ministry || "-")}</td>
-        <td><span class="pill pill-category">${escapeHTML(org.category || "-")}</span></td>
-        <td>${escapeHTML(org.location || org.region || "-")}</td>
+        <td>${escapeHTML(getAlioCity(org))}</td>
+        <td>${escapeHTML(ceoLabel)}</td>
         <td class="col-alio-actions">
           <div class="alio-row-actions">
-            <a class="alio-mini-link" href="${escapeHTML(alioUrl)}" target="_blank" rel="noopener noreferrer" title="ALIO 경영공시·연봉 조회">ALIO 공시 ↗</a>
+            <button type="button" class="alio-mini-link" data-alio-detail="${escapeHTML(org.id)}" title="설립목적·주요기능·경영전략·연혁 보기">기업분석</button>
+            <a class="alio-mini-link" href="${escapeHTML(alioUrl)}" target="_blank" rel="noopener noreferrer" title="ALIO 경영공시·연봉 조회">ALIO ↗</a>
             <a class="alio-mini-link" href="${escapeHTML(jobAlioUrl)}" target="_blank" rel="noopener noreferrer" title="잡알리오 채용공고 검색">잡알리오 ↗</a>
             ${homeUrl ? `<a class="alio-mini-link" href="${escapeHTML(homeUrl)}" target="_blank" rel="noopener noreferrer" title="공식 홈페이지">홈피 ↗</a>` : ""}
             <button type="button" class="alio-mini-link is-add" data-alio-register-job="${escapeHTML(org.id)}" title="이 기관으로 새 채용공고 등록">+ 공고등록</button>
@@ -1313,6 +1500,9 @@
     const isFav = state.alioFavs.has(org.id);
     const typeCls = getAlioTypeClass(org.type);
     const { alioUrl, jobAlioUrl, homeUrl } = buildAlioLinks(org);
+    const estDate = formatCompactDate(org.established);
+    const ceoLabel = org.ceo && org.ceo !== "-" ? org.ceo : "공석";
+    const purposeText = formatAlioMultiline(org.purpose);
 
     return `
       <article class="alio-card ${isFav ? "is-fav" : ""}">
@@ -1320,24 +1510,29 @@
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <span class="org-type-badge ${typeCls}">${escapeHTML(org.type)}</span>
             <span class="pill pill-category">${escapeHTML(org.category || "-")}</span>
+            ${org.isAffiliate ? `<span class="pill-affiliate">부설</span>` : ""}
           </div>
           <button type="button" class="star-btn ${isFav ? "is-active" : ""}" data-alio-fav="${escapeHTML(org.id)}" aria-label="관심기관 즐겨찾기">
             ${isFav ? "★" : "☆"}
           </button>
         </div>
 
-        <div class="alio-org-cell">
+        <button type="button" class="alio-org-btn" data-alio-detail="${escapeHTML(org.id)}">
           <span class="alio-org-name" style="font-size:15.5px;">${escapeHTML(org.name)}</span>
-          ${org.alias ? `<span class="alio-org-alias">${escapeHTML(org.alias)}</span>` : ""}
-        </div>
+          <span class="alio-org-alias">${estDate !== "-" ? `설립 ${estDate}` : ""}${org.isAffiliate && org.parent ? ` · 상위: ${org.parent}` : ""}</span>
+        </button>
 
         <div class="alio-card-meta">
           <span><strong>주무부처:</strong> ${escapeHTML(org.ministry || "-")}</span>
-          <span><strong>소재지:</strong> ${escapeHTML(org.location || org.region || "-")}</span>
+          <span><strong>소재지:</strong> ${escapeHTML(getAlioCity(org))}</span>
+          <span><strong>기관장:</strong> ${escapeHTML(ceoLabel)}</span>
         </div>
 
+        ${purposeText ? `<p class="alio-card-purpose">${escapeHTML(purposeText)}</p>` : ""}
+
         <div class="alio-row-actions" style="margin-top:auto;">
-          <a class="alio-mini-link" href="${escapeHTML(alioUrl)}" target="_blank" rel="noopener noreferrer">ALIO 공시 ↗</a>
+          <button type="button" class="alio-mini-link" data-alio-detail="${escapeHTML(org.id)}">기업분석</button>
+          <a class="alio-mini-link" href="${escapeHTML(alioUrl)}" target="_blank" rel="noopener noreferrer">ALIO ↗</a>
           <a class="alio-mini-link" href="${escapeHTML(jobAlioUrl)}" target="_blank" rel="noopener noreferrer">잡알리오 ↗</a>
           ${homeUrl ? `<a class="alio-mini-link" href="${escapeHTML(homeUrl)}" target="_blank" rel="noopener noreferrer">홈피 ↗</a>` : ""}
           <button type="button" class="alio-mini-link is-add" data-alio-register-job="${escapeHTML(org.id)}">+ 공고등록</button>
@@ -1346,22 +1541,115 @@
     `;
   }
 
+  function renderAlioDetailPanel(org, tab) {
+    const panel = document.getElementById("alio-detail-panel");
+    if (!panel || !org) return;
+
+    const block = (title, content, emptyMsg = "ALIO 공시 자료에 기재된 내용이 없습니다.") => {
+      const text = formatAlioMultiline(content);
+      return `
+        <div class="alio-text-block">
+          <h4>${escapeHTML(title)}</h4>
+          <div class="alio-text-content">${escapeHTML(text || emptyMsg)}</div>
+        </div>
+      `;
+    };
+
+    if (tab === "overview") {
+      panel.innerHTML =
+        block("설립목적", org.purpose) +
+        block("주요기능 및 역할", org.functions);
+    } else if (tab === "strategy") {
+      panel.innerHTML = block("경영목표 및 전략", org.strategy);
+    } else if (tab === "history") {
+      panel.innerHTML = block("기관연혁", org.history);
+    } else if (tab === "ceo") {
+      const ceoName = org.ceo && org.ceo !== "-" ? org.ceo : "공석";
+      const term = formatCeoTerm(org.ceoTerm);
+      const ceoTitle = `기관장 주요경력 (${ceoName}${term !== "-" ? ` · 임기 ${term}` : ""})`;
+      panel.innerHTML =
+        block(ceoTitle, org.ceoCareer) +
+        block("설립근거", org.basis);
+    }
+  }
+
+  function openAlioDetailModal(orgId) {
+    const org = getAllAlioInstitutions().find((o) => o.id === orgId);
+    if (!org) return;
+
+    state.alio.activeOrgId = org.id;
+    state.alio.activeDetailTab = "overview";
+
+    const typeCls = getAlioTypeClass(org.type);
+    const isFav = state.alioFavs.has(org.id);
+
+    document.getElementById("alio-detail-badges").innerHTML = `
+      <span class="org-type-badge ${typeCls}">${escapeHTML(org.rawType || org.type)}</span>
+      <span class="pill pill-category">${escapeHTML(org.category || "-")}</span>
+      ${org.isAffiliate ? `<span class="pill-affiliate">부설기관</span>` : `<span class="pill pill-type">본기관</span>`}
+      ${typeof org.no === "number" && org.no < 999 ? `<span class="pill pill-type">ALIO No.${org.no}</span>` : ""}
+    `;
+
+    document.getElementById("alio-detail-name").textContent = org.name;
+
+    const subParts = [];
+    if (org.isAffiliate && org.parent) subParts.push(`상위기관: ${org.parent}`);
+    if (org.bizNo && org.bizNo !== "-") subParts.push(`사업자번호: ${org.bizNo}`);
+    if (org.alias) subParts.push(`약칭: ${org.alias}`);
+    document.getElementById("alio-detail-sub").textContent = subParts.join(" · ");
+
+    const favBtn = document.getElementById("alio-detail-fav-btn");
+    favBtn.classList.toggle("is-active", isFav);
+    favBtn.textContent = isFav ? "★" : "☆";
+
+    const ceoName = org.ceo && org.ceo !== "-" ? org.ceo : "공석";
+    document.getElementById("alio-detail-meta").innerHTML = `
+      <div class="detail-meta-item"><dt>주무부처</dt><dd>${escapeHTML(org.ministry || "-")}</dd></div>
+      <div class="detail-meta-item"><dt>설립일</dt><dd>${escapeHTML(formatCompactDate(org.established))}</dd></div>
+      <div class="detail-meta-item"><dt>소재지 (시/도)</dt><dd>${escapeHTML(getAlioCity(org))}</dd></div>
+      <div class="detail-meta-item"><dt>기관장</dt><dd>${escapeHTML(ceoName)}</dd></div>
+      <div class="detail-meta-item"><dt>기관장 임기</dt><dd>${escapeHTML(formatCeoTerm(org.ceoTerm))}</dd></div>
+      <div class="detail-meta-item"><dt>기관 구분</dt><dd>${escapeHTML(org.isAffiliate ? `부설 (${org.parent || "-"})` : "본기관")}</dd></div>
+      <div class="detail-meta-item" style="grid-column: 1 / -1;"><dt>본사 주소</dt><dd>${escapeHTML(org.address || org.location || "-")}</dd></div>
+    `;
+
+    document.querySelectorAll("#alio-detail-tabs .alio-dtab").forEach((btn) => {
+      const active = btn.dataset.dtab === "overview";
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    renderAlioDetailPanel(org, "overview");
+
+    const { alioUrl, jobAlioUrl, homeUrl } = buildAlioLinks(org);
+    document.getElementById("alio-detail-ext").innerHTML = `
+      <a class="btn btn-secondary btn-sm" href="${escapeHTML(alioUrl)}" target="_blank" rel="noopener noreferrer">ALIO 경영공시 ↗</a>
+      <a class="btn btn-secondary btn-sm" href="${escapeHTML(jobAlioUrl)}" target="_blank" rel="noopener noreferrer">잡알리오 채용검색 ↗</a>
+      ${homeUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHTML(homeUrl)}" target="_blank" rel="noopener noreferrer">공식 홈페이지 ↗</a>` : ""}
+    `;
+
+    openModal("alio-detail-modal");
+  }
+
   function resetAlioFilters() {
     state.alio = {
       ...state.alio,
       type: "전체",
       search: "",
       ministry: "all",
+      city: "all",
       category: "all",
-      region: "all",
-      sort: "type-asc",
+      affiliate: "all",
+      sort: "no-asc",
       favOnly: false,
+      page: 1,
     };
     document.getElementById("alio-search").value = "";
     document.getElementById("alio-filter-ministry").value = "all";
+    document.getElementById("alio-filter-city").value = "all";
     document.getElementById("alio-filter-category").value = "all";
-    document.getElementById("alio-filter-region").value = "all";
-    document.getElementById("alio-sort").value = "type-asc";
+    document.getElementById("alio-filter-affiliate").value = "all";
+    document.getElementById("alio-sort").value = "no-asc";
     document.getElementById("alio-fav-only").checked = false;
     renderAlioView();
   }
@@ -1422,14 +1710,19 @@
       const loc = idxLoc !== -1 ? cols[idxLoc] || "" : "";
       const item = {
         id: generateId("alio_csv"),
+        no: 999,
         name,
         alias: idxAlias !== -1 ? cols[idxAlias] || "" : "",
+        rawType: idxType !== -1 ? cols[idxType] || "" : "",
         type: normalizeAlioType(idxType !== -1 ? cols[idxType] : ""),
         ministry: idxMinistry !== -1 ? cols[idxMinistry] || "-" : "-",
         category: idxCat !== -1 && cols[idxCat] ? cols[idxCat] : "행정·산업·연구",
+        city: loc || inferRegionFromLocation(loc),
         region: inferRegionFromLocation(loc),
         location: loc || "-",
+        address: loc || "-",
         url: idxUrl !== -1 ? cols[idxUrl] || "" : "",
+        isAffiliate: false,
       };
       const existingIdx = state.alioCustom.findIndex((c) => c.name === name);
       if (existingIdx !== -1) {
@@ -1936,12 +2229,24 @@
       const alioStatBtn = e.target.closest("[data-alio-stat]");
       if (alioStatBtn) {
         const key = alioStatBtn.dataset.alioStat;
+        state.alio.page = 1;
         if (key === "fav") {
           state.alio.favOnly = !state.alio.favOnly;
           document.getElementById("alio-fav-only").checked = state.alio.favOnly;
+        } else if (key === "affiliate") {
+          const nextAff = state.alio.affiliate === "affiliate" ? "all" : "affiliate";
+          state.alio.affiliate = nextAff;
+          if (nextAff === "affiliate") {
+            state.alio.type = "전체";
+            state.alio.favOnly = false;
+            document.getElementById("alio-fav-only").checked = false;
+          }
+          document.getElementById("alio-filter-affiliate").value = nextAff;
         } else {
           state.alio.type = key;
+          state.alio.affiliate = "all";
           state.alio.favOnly = false;
+          document.getElementById("alio-filter-affiliate").value = "all";
           document.getElementById("alio-fav-only").checked = false;
         }
         renderAlioView();
@@ -1951,7 +2256,25 @@
       const alioTypeBtn = e.target.closest("[data-alio-type]");
       if (alioTypeBtn) {
         state.alio.type = alioTypeBtn.dataset.alioType;
+        state.alio.page = 1;
         renderAlioView();
+        return;
+      }
+
+      const alioDetailBtn = e.target.closest("[data-alio-detail]");
+      if (alioDetailBtn) {
+        openAlioDetailModal(alioDetailBtn.dataset.alioDetail);
+        return;
+      }
+
+      const alioPageBtn = e.target.closest("[data-alio-page]");
+      if (alioPageBtn && !alioPageBtn.disabled) {
+        const targetPage = Number(alioPageBtn.dataset.alioPage);
+        if (!Number.isNaN(targetPage) && targetPage >= 1) {
+          state.alio.page = targetPage;
+          renderAlioView();
+          document.getElementById("alio-results-count")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
         return;
       }
 
@@ -2219,36 +2542,95 @@
     // ALIO filters & controls
     document.getElementById("alio-search")?.addEventListener("input", (e) => {
       state.alio.search = e.target.value;
+      state.alio.page = 1;
       renderAlioView();
     });
 
     document.getElementById("alio-filter-ministry")?.addEventListener("change", (e) => {
       state.alio.ministry = e.target.value;
+      state.alio.page = 1;
+      renderAlioView();
+    });
+
+    document.getElementById("alio-filter-city")?.addEventListener("change", (e) => {
+      state.alio.city = e.target.value;
+      state.alio.page = 1;
       renderAlioView();
     });
 
     document.getElementById("alio-filter-category")?.addEventListener("change", (e) => {
       state.alio.category = e.target.value;
+      state.alio.page = 1;
       renderAlioView();
     });
 
-    document.getElementById("alio-filter-region")?.addEventListener("change", (e) => {
-      state.alio.region = e.target.value;
+    document.getElementById("alio-filter-affiliate")?.addEventListener("change", (e) => {
+      state.alio.affiliate = e.target.value;
+      state.alio.page = 1;
       renderAlioView();
     });
 
     document.getElementById("alio-sort")?.addEventListener("change", (e) => {
       state.alio.sort = e.target.value;
+      state.alio.page = 1;
       renderAlioView();
     });
 
     document.getElementById("alio-fav-only")?.addEventListener("change", (e) => {
       state.alio.favOnly = e.target.checked;
+      state.alio.page = 1;
+      renderAlioView();
+    });
+
+    document.getElementById("alio-page-size")?.addEventListener("change", (e) => {
+      state.alio.pageSize = Number(e.target.value) || 50;
+      state.alio.page = 1;
       renderAlioView();
     });
 
     document.getElementById("btn-alio-reset")?.addEventListener("click", resetAlioFilters);
     document.getElementById("btn-alio-empty-reset")?.addEventListener("click", resetAlioFilters);
+
+    // ALIO Detail Modal controls
+    document.getElementById("alio-detail-tabs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-dtab]");
+      if (!btn) return;
+      const tab = btn.dataset.dtab;
+      state.alio.activeDetailTab = tab;
+      document.querySelectorAll("#alio-detail-tabs .alio-dtab").forEach((b) => {
+        const active = b.dataset.dtab === tab;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      const org = getAllAlioInstitutions().find((o) => o.id === state.alio.activeOrgId);
+      if (org) renderAlioDetailPanel(org, tab);
+    });
+
+    document.getElementById("alio-detail-fav-btn")?.addEventListener("click", () => {
+      const id = state.alio.activeOrgId;
+      if (!id) return;
+      const org = getAllAlioInstitutions().find((o) => o.id === id);
+      const favBtn = document.getElementById("alio-detail-fav-btn");
+      if (state.alioFavs.has(id)) {
+        state.alioFavs.delete(id);
+        favBtn.classList.remove("is-active");
+        favBtn.textContent = "☆";
+        if (org) showToast(`${org.name} 관심기관 해제`);
+      } else {
+        state.alioFavs.add(id);
+        favBtn.classList.add("is-active");
+        favBtn.textContent = "★";
+        if (org) showToast(`★ ${org.name} 관심기관으로 찜했습니다.`);
+      }
+      saveAlioFavs();
+      renderAlioView();
+    });
+
+    document.getElementById("alio-detail-reg-btn")?.addEventListener("click", () => {
+      const org = getAllAlioInstitutions().find((o) => o.id === state.alio.activeOrgId);
+      closeModal("alio-detail-modal");
+      if (org) openAddJobModal("", org);
+    });
 
     document.querySelectorAll(".alio-layout-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2280,16 +2662,26 @@
         errEl.hidden = false;
         return;
       }
+      const regionVal = document.getElementById("alio-in-region").value;
+      const locVal = document.getElementById("alio-in-location").value.trim() || regionVal;
+      const typeVal = document.getElementById("alio-in-type").value;
       const newOrg = {
         id: generateId("alio_user"),
+        no: 999,
         name,
         alias: document.getElementById("alio-in-alias").value.trim(),
-        type: document.getElementById("alio-in-type").value,
+        rawType: typeVal,
+        type: typeVal,
         ministry: document.getElementById("alio-in-ministry").value.trim() || "-",
         category: document.getElementById("alio-in-category").value,
-        region: document.getElementById("alio-in-region").value,
-        location: document.getElementById("alio-in-location").value.trim() || document.getElementById("alio-in-region").value,
+        city: locVal,
+        region: regionVal,
+        location: locVal,
+        address: locVal,
         url: document.getElementById("alio-in-url").value.trim(),
+        established: "",
+        ceo: "",
+        isAffiliate: false,
       };
       state.alioCustom.unshift(newOrg);
       saveAlioCustom();
