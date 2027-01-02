@@ -400,6 +400,9 @@
   // =========================================================================
   // State
   // =========================================================================
+  const MOBILE_BREAKPOINT = 780;
+  const isMobileViewport = () => window.innerWidth <= MOBILE_BREAKPOINT;
+
   const today = getTodayLocal();
   const state = {
     jobs: [],
@@ -408,6 +411,8 @@
     alioFavs: new Set(),
     activeView: "board", // board | calendar | alio | portals
     layout: "grid", // grid | table
+    userPickedAlioLayout: false,
+    userPickedBoardLayout: false,
     filters: {
       category: "전체",
       search: "",
@@ -428,9 +433,9 @@
       affiliate: "all", // all | main | affiliate
       sort: "no-asc",
       favOnly: false,
-      layout: "table", // table | grid
+      layout: isMobileViewport() ? "grid" : "table", // mobile: card view auto, desktop: table view
       page: 1,
-      pageSize: 50,
+      pageSize: isMobileViewport() ? 30 : 50,
       activeOrgId: null,
       activeDetailTab: "overview",
     },
@@ -2272,11 +2277,8 @@
     document.querySelectorAll(".layout-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.layout = btn.dataset.layout;
-        document.querySelectorAll(".layout-btn").forEach((b) => {
-          const active = b.dataset.layout === state.layout;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
+        state.userPickedBoardLayout = true;
+        syncLayoutButtons();
         renderBoard();
       });
     });
@@ -2742,13 +2744,19 @@
     document.querySelectorAll(".alio-layout-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.alio.layout = btn.dataset.alioLayout;
-        document.querySelectorAll(".alio-layout-btn").forEach((b) => {
-          const active = b.dataset.alioLayout === state.alio.layout;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
+        state.userPickedAlioLayout = true;
+        syncLayoutButtons();
         renderAlioView();
       });
+    });
+
+    // Auto-adjust layout when resizing between mobile and desktop
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        applyResponsiveDefaults();
+      }, 150);
     });
 
     const openAlioAddModal = () => {
@@ -2894,6 +2902,44 @@
     });
   }
 
+  function syncLayoutButtons() {
+    document.querySelectorAll(".layout-btn").forEach((b) => {
+      const active = b.dataset.layout === state.layout;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll(".alio-layout-btn").forEach((b) => {
+      const active = b.dataset.alioLayout === state.alio.layout;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    const pageSizeEl = document.getElementById("alio-page-size");
+    if (pageSizeEl) pageSizeEl.value = String(state.alio.pageSize);
+  }
+
+  function applyResponsiveDefaults() {
+    const mobile = isMobileViewport();
+    let changed = false;
+
+    if (!state.userPickedAlioLayout) {
+      const desiredAlio = mobile ? "grid" : "table";
+      if (state.alio.layout !== desiredAlio) {
+        state.alio.layout = desiredAlio;
+        changed = true;
+      }
+    }
+    if (!state.userPickedBoardLayout && mobile && state.layout === "table") {
+      state.layout = "grid";
+      changed = true;
+    }
+
+    syncLayoutButtons();
+    if (changed) {
+      if (state.activeView === "alio") renderAlioView();
+      if (state.activeView === "board") renderBoard();
+    }
+  }
+
   // =========================================================================
   // Init
   // =========================================================================
@@ -2901,6 +2947,7 @@
     loadState();
     populateOrgPresets();
     bindEvents();
+    syncLayoutButtons();
     renderAll();
     if (isAdminAuthenticated()) {
       unlockAdminGate();

@@ -95,6 +95,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -105,6 +107,8 @@ body {
   color: var(--text-primary);
   background-color: var(--bg-page);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 a {
@@ -2410,6 +2414,7 @@ h1, h2, h3, h4, p {
 }
 
 .form-field input[type="text"],
+.form-field input[type="password"],
 .form-field input[type="url"],
 .form-field input[type="date"],
 .form-field select,
@@ -2895,35 +2900,182 @@ body.is-locked .site-footer {
 }
 
 @media (max-width: 780px) {
+  .container {
+    padding: 0 12px;
+  }
+  .main-content {
+    padding: 14px 0 40px;
+  }
   .header-inner {
     flex-wrap: wrap;
+    gap: 8px;
     padding: 10px 0;
+    min-height: auto;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .brand-title {
+    font-size: 15.5px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .header-actions .btn {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .header-actions .btn-icon,
+  .header-actions .btn-icon-label {
+    width: 34px;
+    height: 34px;
+    padding: 0;
   }
   .primary-nav {
     order: 3;
     width: 100%;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
   }
   .nav-tab {
-    flex: 1;
+    flex-direction: column;
     justify-content: center;
-    padding: 8px 8px;
-    font-size: 13px;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: 11.5px;
+    line-height: 1.2;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .nav-tab svg {
+    width: 15px;
+    height: 15px;
   }
   .hide-sm {
     display: none;
   }
+
+  /* Hero & KPI */
+  .hero-overview {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
   .hero-top {
     flex-direction: column;
     align-items: flex-start;
-    padding: 20px;
+    padding: 18px 16px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+  .hero-title {
+    font-size: 20px;
+  }
+  .hero-desc {
+    font-size: 13px;
   }
   .hero-quick-links {
+    width: 100%;
     justify-content: flex-start;
+    max-width: 100%;
+    gap: 6px;
+  }
+  .quick-portal-chip {
+    padding: 6px 10px;
+    font-size: 12px;
   }
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
+  .kpi-card {
+    padding: 13px 14px;
+  }
+  .kpi-value {
+    font-size: 24px;
+  }
+  .kpi-label {
+    font-size: 12.5px;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+  }
+  .urgent-strip {
+    padding: 14px;
+  }
+  .urgent-strip-hint {
+    display: none;
+  }
+
+  /* Filter & Search (no horizontal overflow + no iOS auto-zoom) */
+  .filter-toolbar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .search-box {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .search-box input,
+  .filter-controls select,
+  .page-size-select,
+  .form-field input,
+  .form-field select,
+  .form-field textarea,
+  .detail-notes-box textarea {
+    font-size: 16px;
+  }
+  .filter-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .filter-controls select,
+  .filter-controls .toggle-chip {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .filter-controls .toggle-chip {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 12.5px;
+  }
+  .category-bar {
+    gap: 6px;
+    margin-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .category-pill {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+  .results-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .results-meta {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .alio-results-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Grids */
   .job-grid,
   .urgent-cards,
   .official-portal-grid,
@@ -2931,9 +3083,138 @@ body.is-locked .site-footer {
   .directory-grid,
   .alio-card-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .job-card,
+  .alio-card {
+    padding: 14px;
+  }
+  .alio-head h2,
+  .portals-header h2 {
+    font-size: 18px;
+  }
+  .alio-head p,
+  .portals-header p {
+    font-size: 13px;
+  }
+  .alio-head-actions {
+    width: 100%;
+  }
+  .alio-summary-card {
+    padding: 14px;
   }
   .alio-stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .alio-stat-card {
+    padding: 11px 12px;
+  }
+  .alio-stat-num {
+    font-size: 19px;
+  }
+  .alio-dist-legend {
+    gap: 8px 12px;
+    font-size: 11.5px;
+  }
+
+  /* Tables stay strictly contained inside wrapper when manually switched to table */
+  .job-table-wrap {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Calendar mobile compact */
+  .calendar-main,
+  .sidebar-panel {
+    padding: 12px;
+  }
+  .calendar-toolbar {
+    gap: 8px;
+  }
+  .calendar-month-title {
+    font-size: 17px;
+    min-width: 102px;
+  }
+  .calendar-legend {
+    gap: 8px 12px;
+    font-size: 11.5px;
+  }
+  .calendar-grid {
+    gap: 3px;
+  }
+  .cal-cell {
+    min-height: 64px;
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .cal-day-head {
+    font-size: 11.5px;
+  }
+  .cal-today-tag {
+    display: none;
+  }
+  .cal-chip {
+    font-size: 9.5px;
+    padding: 1px 3px;
+  }
+  .cal-more {
+    font-size: 9.5px;
+  }
+
+  /* Modals & Admin Gate */
+  .auth-gate {
+    padding: 14px;
+  }
+  .auth-card {
+    padding: 24px 20px;
+  }
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal-dialog {
+    max-height: calc(100dvh - 20px);
+    border-radius: 16px;
+  }
+  .modal-header {
+    padding: 14px 16px;
+  }
+  .modal-header h2 {
+    font-size: 17px;
+  }
+  .modal-body {
+    padding: 14px 16px;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal-footer-between {
+    justify-content: flex-start;
+  }
+  .alio-detail-ext,
+  .footer-right-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .alio-detail-ext {
+    justify-content: flex-start;
+  }
+  .alio-detail-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .alio-dtab {
+    padding: 8px 6px;
+    font-size: 12.5px;
+  }
+  .preset-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
   }
   .form-grid,
   .detail-schedule-grid,
@@ -2944,11 +3225,9 @@ body.is-locked .site-footer {
   .form-field.span-2 {
     grid-column: span 1;
   }
-  .cal-cell {
-    min-height: 76px;
-    padding: 5px;
-  }
-  .cal-chip {
-    font-size: 10px;
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
   }
 }
