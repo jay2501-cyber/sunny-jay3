@@ -7,6 +7,12 @@
     THEME: "gongchwi_theme_v1",
     ALIO_CUSTOM: "gongchwi_alio_custom_v1",
     ALIO_FAVS: "gongchwi_alio_favs_v1",
+    ADMIN_AUTH: "gongchwi_admin_auth_v1",
+  };
+
+  const ADMIN_CREDENTIALS = {
+    ID: "admin",
+    PWD: "admin123",
   };
 
   const ALIO_TYPES = [
@@ -2059,9 +2065,110 @@
   }
 
   // =========================================================================
+  // Admin Authentication Gate
+  // =========================================================================
+  function isAdminAuthenticated() {
+    try {
+      return (
+        sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === "1" ||
+        localStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === "1"
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function unlockAdminGate() {
+    const gate = document.getElementById("auth-gate");
+    if (gate) gate.hidden = true;
+    document.body.classList.remove("is-locked");
+  }
+
+  function lockAdminGate() {
+    closeAllModals();
+    const gate = document.getElementById("auth-gate");
+    const form = document.getElementById("auth-form");
+    const errEl = document.getElementById("auth-error");
+    const pwInput = document.getElementById("auth-password");
+    const pwToggle = document.getElementById("auth-toggle-pw");
+    if (form) form.reset();
+    if (errEl) errEl.hidden = true;
+    if (pwInput) pwInput.type = "password";
+    if (pwToggle) {
+      pwToggle.textContent = "보기";
+      pwToggle.setAttribute("aria-pressed", "false");
+    }
+    if (gate) gate.hidden = false;
+    document.body.classList.add("is-locked");
+    setTimeout(() => document.getElementById("auth-id")?.focus(), 40);
+  }
+
+  // =========================================================================
   // Event Listeners
   // =========================================================================
   function bindEvents() {
+    // Admin login & logout
+    document.getElementById("auth-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const idEl = document.getElementById("auth-id");
+      const pwEl = document.getElementById("auth-password");
+      const rememberEl = document.getElementById("auth-remember");
+      const errEl = document.getElementById("auth-error");
+      const cardEl = document.getElementById("auth-card");
+
+      const inputId = (idEl?.value || "").trim();
+      const inputPw = pwEl?.value || "";
+
+      if (inputId === ADMIN_CREDENTIALS.ID && inputPw === ADMIN_CREDENTIALS.PWD) {
+        try {
+          sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, "1");
+          if (rememberEl?.checked) {
+            localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, "1");
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+          }
+        } catch {
+          // ignore storage errors
+        }
+        if (errEl) errEl.hidden = true;
+        unlockAdminGate();
+        showToast("관리자 모드로 로그인했습니다.");
+      } else {
+        if (errEl) {
+          errEl.textContent = "아이디 또는 비밀번호가 올바르지 않습니다.";
+          errEl.hidden = false;
+        }
+        if (cardEl) {
+          cardEl.classList.remove("is-shake");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("is-shake");
+        }
+        pwEl?.focus();
+        pwEl?.select();
+      }
+    });
+
+    document.getElementById("auth-toggle-pw")?.addEventListener("click", () => {
+      const pwEl = document.getElementById("auth-password");
+      const btn = document.getElementById("auth-toggle-pw");
+      if (!pwEl || !btn) return;
+      const show = pwEl.type === "password";
+      pwEl.type = show ? "text" : "password";
+      btn.textContent = show ? "숨김" : "보기";
+      btn.setAttribute("aria-pressed", String(show));
+    });
+
+    document.getElementById("btn-logout")?.addEventListener("click", () => {
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      } catch {
+        // ignore
+      }
+      lockAdminGate();
+      showToast("관리자 모드에서 로그아웃했습니다.");
+    });
+
     // Top navigation
     document.querySelectorAll(".nav-tab").forEach((tab) => {
       tab.addEventListener("click", () => switchView(tab.dataset.view));
@@ -2795,6 +2902,11 @@
     populateOrgPresets();
     bindEvents();
     renderAll();
+    if (isAdminAuthenticated()) {
+      unlockAdminGate();
+    } else {
+      lockAdminGate();
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

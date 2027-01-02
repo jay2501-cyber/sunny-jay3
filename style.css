@@ -2685,6 +2685,140 @@ h1, h2, h3, h4, p {
   flex-wrap: wrap;
 }
 
+/* ==========================================================================
+   Admin Login Gate (첫 화면 관리자 인증)
+   ========================================================================== */
+body.is-locked {
+  overflow: hidden;
+}
+
+body.is-locked .site-header,
+body.is-locked .main-content,
+body.is-locked .site-footer {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(30, 98, 208, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.14), transparent 45%),
+    var(--bg-page);
+}
+
+.auth-gate[hidden] {
+  display: none;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 28px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-card.is-shake {
+  animation: authShake 0.36s ease-in-out;
+}
+
+@keyframes authShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.auth-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--brand-blue);
+  background: var(--brand-blue-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 4px;
+}
+
+.auth-brand h1 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.auth-desc {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-pw-wrap input {
+  width: 100%;
+  padding-right: 60px;
+}
+
+.auth-pw-toggle {
+  position: absolute;
+  right: 8px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.auth-pw-toggle:hover {
+  color: var(--brand-blue);
+  background: var(--bg-subtle);
+}
+
+.auth-remember {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.auth-submit-btn {
+  height: 44px;
+  font-size: 14.5px;
+  margin-top: 2px;
+}
+
 /* Footer & Toast */
 .site-footer {
   border-top: 1px solid var(--border-color);
