@@ -1,347 +1,717 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="sunny-jay3 GitHub Pages 정적 웹페이지" />
-  <title>sunny-jay3 | 정적 웹페이지</title>
+  <meta name="description" content="전 공기업 채용공고 관리, 마감 D-Day 캘린더, 북마크 및 ALIO·잡알리오 바로가기를 한곳에서 관리하는 나만의 공기업 취업정보 허브" />
+  <title>공취허브 | 나만의 공기업 취업정보 &amp; D-Day 캘린더</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">본문으로 바로가기</a>
 
+  <!-- 상단 네비게이션 헤더 -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="sunny-jay3 홈">
-        <span class="brand-mark" aria-hidden="true">☀</span>
-        <span class="brand-text">sunny-jay3</span>
+      <a class="brand" href="#board" data-nav-target="board" aria-label="공취허브 홈">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18" />
+            <path d="M5 21V7l7-4 7 4v14" />
+            <path d="M9 21v-5a3 3 0 0 1 6 0v5" />
+            <path d="M9 10h.01" />
+            <path d="M15 10h.01" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong class="brand-title">공취허브</strong>
+          <span class="brand-sub">나만의 공기업 취업정보</span>
+        </span>
       </a>
 
-      <nav class="site-nav" id="primary-nav" aria-label="주 메뉴">
-        <ul class="nav-list">
-          <li><a class="nav-link" href="#about">소개</a></li>
-          <li><a class="nav-link" href="#highlights">구성 요소</a></li>
-          <li><a class="nav-link" href="#projects">카드 모음</a></li>
-          <li><a class="nav-link" href="#contact">연락처</a></li>
-        </ul>
+      <nav class="primary-nav" aria-label="주요 메뉴">
+        <button type="button" class="nav-tab is-active" data-view="board" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          <span>채용공고</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="calendar" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>마감 캘린더</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="portals" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>ALIO·바로가기</span>
+        </button>
       </nav>
 
       <div class="header-actions">
-        <button
-          type="button"
-          class="icon-btn"
-          id="theme-toggle"
-          aria-label="다크 모드 전환"
-          aria-pressed="false"
-          title="테마 전환"
-        >
-          <span class="theme-icon" aria-hidden="true">🌙</span>
+        <button type="button" class="btn btn-ghost btn-icon-label" id="btn-backup-open" title="JSON 백업 및 복원">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-sm">백업/복원</span>
         </button>
 
-        <button
-          type="button"
-          class="icon-btn menu-toggle"
-          id="menu-toggle"
-          aria-label="메뉴 열기"
-          aria-expanded="false"
-          aria-controls="primary-nav"
-        >
-          <span class="hamburger" aria-hidden="true"></span>
+        <button type="button" class="btn btn-icon" id="btn-theme-toggle" aria-label="다크 모드 전환" title="다크/라이트 모드 전환">
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btn-add-job">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>공고 등록</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main id="main-content">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">GitHub Pages Static Site</p>
-          <h1 id="hero-title">가볍고 빠르게 동작하는<br />정적 웹페이지 템플릿</h1>
-          <p class="hero-description">
-            별도의 서버나 백엔드 없이 브라우저에서 바로 실행할 수 있도록
-            순수 HTML, CSS, JavaScript로 구성했습니다.
-            반응형 레이아웃과 상단 네비게이션, 섹션 카드 UI를 기본 제공합니다.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects">카드 살펴보기</a>
-            <a class="btn btn-secondary" href="#about">구성 확인하기</a>
+  <main id="main-content" class="main-content">
+    <div class="container">
+      <!-- 상단 요약 배너 & KPI 대시보드 -->
+      <section class="hero-overview" aria-label="취업 현황 요약">
+        <div class="hero-top">
+          <div class="hero-intro">
+            <div class="hero-date-pill" id="today-date-label">오늘 날짜 로딩 중...</div>
+            <h1 class="hero-title">전 공기업 채용 일정과 마감 D-Day를 한눈에</h1>
+            <p class="hero-desc">
+              잡알리오·ALIO에서 찾은 공고를 직접 등록하고 북마크해 마감일·필기일정·지원상태를 체계적으로 관리하세요. 모든 데이터는 브라우저에 자동 저장됩니다.
+            </p>
+          </div>
+          <div class="hero-quick-links" aria-label="공식 포털 빠른 이동">
+            <a class="quick-portal-chip is-primary" href="https://job.alio.go.kr" target="_blank" rel="noopener noreferrer">
+              <span class="chip-dot"></span>
+              <span>잡알리오 (JOB-ALIO)</span>
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-portal-chip" href="https://www.alio.go.kr" target="_blank" rel="noopener noreferrer">
+              <span>ALIO 경영공시</span>
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-portal-chip" href="https://job.cleaneye.go.kr" target="_blank" rel="noopener noreferrer">
+              <span>클린아이 지방공기업</span>
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-portal-chip" href="https://www.gojobs.go.kr" target="_blank" rel="noopener noreferrer">
+              <span>나라일터</span>
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
 
-        <aside class="hero-panel card" aria-label="페이지 요약 정보">
-          <div class="panel-header">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="panel-title">배포 준비 완료</span>
+        <!-- 4대 핵심 KPI 카드 -->
+        <div class="kpi-grid" role="region" aria-label="공고 현황 통계">
+          <button type="button" class="kpi-card" data-kpi-filter="open">
+            <div class="kpi-head">
+              <span class="kpi-label">접수 진행 중</span>
+              <span class="kpi-badge badge-blue">OPEN</span>
+            </div>
+            <div class="kpi-value" id="kpi-open">0</div>
+            <div class="kpi-sub">오늘 이후 마감 예정 공고</div>
+          </button>
+
+          <button type="button" class="kpi-card is-urgent" data-kpi-filter="urgent">
+            <div class="kpi-head">
+              <span class="kpi-label">마감 임박 (D-7)</span>
+              <span class="kpi-badge badge-coral">URGENT</span>
+            </div>
+            <div class="kpi-value" id="kpi-urgent">0</div>
+            <div class="kpi-sub">일주일 이내 서류 마감</div>
+          </button>
+
+          <button type="button" class="kpi-card" data-kpi-filter="bookmarked">
+            <div class="kpi-head">
+              <span class="kpi-label">내 북마크</span>
+              <span class="kpi-badge badge-amber">★ STAR</span>
+            </div>
+            <div class="kpi-value" id="kpi-bookmarked">0</div>
+            <div class="kpi-sub">집중 관리 중인 관심 공고</div>
+          </button>
+
+          <button type="button" class="kpi-card" data-kpi-filter="active-apply">
+            <div class="kpi-head">
+              <span class="kpi-label">서류준비 · 지원완료</span>
+              <span class="kpi-badge badge-emerald">MY</span>
+            </div>
+            <div class="kpi-value" id="kpi-applied">0</div>
+            <div class="kpi-sub">진행 중인 나의 지원 건수</div>
+          </button>
+        </div>
+
+        <!-- 마감 임박 하이라이트 스트립 -->
+        <div class="urgent-strip" id="urgent-strip" aria-label="다가오는 마감 일정">
+          <div class="urgent-strip-header">
+            <div class="urgent-strip-title">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <strong>다가오는 마감 D-Day</strong>
+              <span class="urgent-strip-hint">클릭하면 상세 정보 및 메모를 확인할 수 있습니다</span>
+            </div>
+            <button type="button" class="link-btn" data-view-jump="calendar">
+              전체 마감 캘린더 보기 →
+            </button>
           </div>
-          <ul class="spec-list">
-            <li>
-              <span class="spec-label">실행 환경</span>
-              <span class="spec-value">브라우저 단독 실행</span>
-            </li>
-            <li>
-              <span class="spec-label">파일 구성</span>
-              <span class="spec-value">index.html · style.css · script.js</span>
-            </li>
-            <li>
-              <span class="spec-label">반응형 지원</span>
-              <span class="spec-value">모바일 · 태블릿 · 데스크톱</span>
-            </li>
-            <li>
-              <span class="spec-label">외부 비밀값</span>
-              <span class="spec-value">없음 (API 키 미포함)</span>
-            </li>
-          </ul>
-        </aside>
-      </div>
-    </section>
+          <div class="urgent-cards" id="urgent-cards"></div>
+        </div>
+      </section>
 
-    <section class="section" id="about" aria-labelledby="about-title">
-      <div class="container">
-        <div class="section-heading">
-          <p class="section-kicker">About</p>
-          <h2 id="about-title">서버 없이 깔끔하게 시작하는 웹 공간</h2>
-          <p class="section-subtitle">
-            GitHub Pages에 올리거나 로컬에서 <code>index.html</code> 파일을 바로 열어도
-            모든 레이아웃과 인터랙션이 정상적으로 동작합니다.
-          </p>
+      <!-- =========================================================
+           VIEW 1: 채용공고 보드
+           ========================================================= -->
+      <section class="view-section is-active" id="view-board" aria-label="채용공고 목록">
+        <!-- 카테고리 필터 탭 -->
+        <div class="category-bar" role="tablist" aria-label="공기업 분야 필터" id="category-tabs"></div>
+
+        <!-- 검색 & 세부 필터 툴바 -->
+        <div class="filter-toolbar card">
+          <div class="search-box">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="filter-search"
+              placeholder="기관명, 공고명, 직렬(사무·전기·전산), 지역, 메모 검색..."
+              aria-label="채용공고 검색"
+            />
+          </div>
+
+          <div class="filter-controls">
+            <select id="filter-type" aria-label="채용유형 필터">
+              <option value="all">채용유형 전체</option>
+              <option value="신입(정규직)">신입(정규직)</option>
+              <option value="채용형 인턴">채용형 인턴</option>
+              <option value="체험형 인턴">체험형 인턴</option>
+              <option value="경력·전문직">경력·전문직</option>
+            </select>
+
+            <select id="filter-status" aria-label="지원상태 필터">
+              <option value="all">지원상태 전체</option>
+              <option value="관심">관심</option>
+              <option value="서류준비">서류준비</option>
+              <option value="지원완료">지원완료</option>
+              <option value="필기/면접">필기/면접</option>
+              <option value="최종합격">최종합격</option>
+              <option value="보류">보류</option>
+            </select>
+
+            <select id="filter-sort" aria-label="정렬 기준">
+              <option value="deadline-asc">마감 임박순</option>
+              <option value="recent-desc">최신 등록순</option>
+              <option value="org-asc">기관명 가나다순</option>
+              <option value="salary-desc">참고 연봉 높은순</option>
+            </select>
+
+            <label class="toggle-chip" for="filter-bookmark-only">
+              <input type="checkbox" id="filter-bookmark-only" />
+              <span>★ 북마크만</span>
+            </label>
+
+            <label class="toggle-chip" for="filter-hide-closed">
+              <input type="checkbox" id="filter-hide-closed" checked />
+              <span>마감 제외</span>
+            </label>
+          </div>
         </div>
 
-        <div class="card-grid card-grid-3">
-          <article class="card feature-card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="14" rx="2" />
-                <path d="M8 20h8" />
-                <path d="M12 18v2" />
-              </svg>
+        <!-- 결과 헤더 & 레이아웃 전환 -->
+        <div class="results-bar">
+          <div class="results-meta">
+            <span id="results-count">총 <strong>0</strong>건의 공고</span>
+            <button type="button" class="link-btn is-muted" id="btn-reset-filters" hidden>필터 초기화</button>
+          </div>
+          <div class="layout-switch" role="group" aria-label="보기 방식 선택">
+            <button type="button" class="layout-btn is-active" data-layout="grid" aria-pressed="true" title="카드형 보기">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <span>카드형</span>
+            </button>
+            <button type="button" class="layout-btn" data-layout="table" aria-pressed="false" title="리스트형 보기">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>표 보기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 카드형 목록 -->
+        <div class="job-grid" id="job-grid"></div>
+
+        <!-- 표형 목록 -->
+        <div class="job-table-wrap card" id="job-table-wrap" hidden>
+          <table class="job-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-star">★</th>
+                <th scope="col">D-Day</th>
+                <th scope="col">기관 / 공고명</th>
+                <th scope="col">분야 · 유형</th>
+                <th scope="col">모집 직렬</th>
+                <th scope="col">서류마감 / 필기</th>
+                <th scope="col">내 상태</th>
+                <th scope="col" class="col-actions">관리</th>
+              </tr>
+            </thead>
+            <tbody id="job-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- 빈 상태 -->
+        <div class="empty-state card" id="board-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">📋</div>
+          <h3>조건에 맞는 채용공고가 없습니다</h3>
+          <p>검색어나 필터 조건을 변경하거나, 관심 있는 공기업 채용공고를 직접 등록해 보세요.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-secondary" id="btn-empty-reset">필터 초기화</button>
+            <button type="button" class="btn btn-primary" id="btn-empty-add">+ 새 공고 등록</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 2: 마감 D-Day 캘린더
+           ========================================================= -->
+      <section class="view-section" id="view-calendar" aria-label="마감 D-Day 캘린더" hidden>
+        <div class="calendar-layout">
+          <div class="calendar-main card">
+            <div class="calendar-toolbar">
+              <div class="calendar-nav">
+                <button type="button" class="btn btn-icon" id="cal-prev" aria-label="이전 달">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <h2 class="calendar-month-title" id="cal-month-title">2027년 1월</h2>
+                <button type="button" class="btn btn-icon" id="cal-next" aria-label="다음 달">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="cal-today">오늘</button>
+              </div>
+
+              <div class="calendar-filters">
+                <label class="toggle-chip" for="cal-bookmark-only">
+                  <input type="checkbox" id="cal-bookmark-only" />
+                  <span>★ 북마크만</span>
+                </label>
+                <label class="toggle-chip" for="cal-show-exam">
+                  <input type="checkbox" id="cal-show-exam" checked />
+                  <span>필기일정 표시</span>
+                </label>
+              </div>
             </div>
-            <h3>반응형 레이아웃</h3>
-            <p>
-              화면 너비에 맞춰 카드 열 수와 상단 메뉴가 자동으로 전환되어
-              모바일과 데스크톱 모두에서 읽기 편합니다.
-            </p>
-          </article>
 
-          <article class="card feature-card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 2" />
-              </svg>
+            <div class="calendar-legend" aria-label="캘린더 범례">
+              <span><i class="legend-dot dot-deadline"></i> 서류 마감일</span>
+              <span><i class="legend-dot dot-exam"></i> 필기 시험일</span>
+              <span><i class="legend-dot dot-urgent"></i> 3일 이내 긴급 마감</span>
+              <span><i class="legend-dot dot-star"></i> 북마크 공고</span>
             </div>
-            <h3>즉시 실행</h3>
-            <p>
-              빌드 도구나 백엔드 서버 없이 정적 파일만으로 동작하며,
-              상대 경로를 사용해 GitHub Pages 하위 경로에서도 안정적입니다.
-            </p>
-          </article>
 
-          <article class="card feature-card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4z" />
-                <path d="M9.5 12l1.8 1.8 3.7-3.8" />
-              </svg>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <div class="is-sun">일</div>
+              <div>월</div>
+              <div>화</div>
+              <div>수</div>
+              <div>목</div>
+              <div>금</div>
+              <div class="is-sat">토</div>
             </div>
-            <h3>안전한 정적 구조</h3>
-            <p>
-              API 키나 비밀값을 코드에 포함하지 않고, 테마 저장과 카드 필터링 등
-              브라우저 내 기능만 깔끔하게 제공합니다.
-            </p>
-          </article>
+
+            <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="월간 마감 캘린더"></div>
+          </div>
+
+          <!-- 우측: 선택한 날짜 일정 & 다가오는 타임라인 -->
+          <aside class="calendar-sidebar">
+            <div class="card sidebar-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-eyebrow">선택한 날짜 일정</span>
+                  <h3 class="panel-title" id="selected-date-title">날짜를 선택하세요</h3>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-add-for-date">+ 이 날 마감 등록</button>
+              </div>
+              <div class="day-agenda-list" id="day-agenda-list"></div>
+            </div>
+
+            <div class="card sidebar-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-eyebrow">TIMELINE</span>
+                  <h3 class="panel-title">이번 달 주요 일정</h3>
+                </div>
+                <span class="panel-count" id="month-event-count">0건</span>
+              </div>
+              <div class="month-timeline" id="month-timeline"></div>
+            </div>
+          </aside>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section section-alt" id="highlights" aria-labelledby="highlights-title">
-      <div class="container">
-        <div class="section-heading">
-          <p class="section-kicker">Highlights</p>
-          <h2 id="highlights-title">핵심 섹션 구성</h2>
-          <p class="section-subtitle">
-            필요한 콘텐츠만 채워 넣으면 바로 포트폴리오, 프로젝트 소개, 안내 페이지로 확장할 수 있습니다.
-          </p>
-        </div>
-
-        <div class="card-grid card-grid-2">
-          <article class="card info-card">
-            <span class="tag">Navigation</span>
-            <h3>고정형 상단 네비게이션</h3>
-            <p>
-              스크롤 위치에 따라 현재 보고 있는 섹션 링크가 강조 표시되며,
-              모바일 화면에서는 접이식 메뉴 버튼으로 자동 전환됩니다.
-            </p>
-          </article>
-
-          <article class="card info-card">
-            <span class="tag">Theme</span>
-            <h3>라이트 · 다크 테마 전환</h3>
-            <p>
-              우측 상단 버튼으로 테마를 바꿀 수 있고, 선택한 모드는 브라우저의
-              <code>localStorage</code>에 저장되어 다음 방문 시에도 유지됩니다.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="container">
-        <div class="section-heading section-heading-row">
+      <!-- =========================================================
+           VIEW 3: ALIO · 공기업 채용 바로가기 허브
+           ========================================================= -->
+      <section class="view-section" id="view-portals" aria-label="공기업 채용 포털 바로가기" hidden>
+        <div class="portals-header">
           <div>
-            <p class="section-kicker">Showcase</p>
-            <h2 id="projects-title">섹션 카드 모음</h2>
-            <p class="section-subtitle">
-              카테고리 버튼으로 카드를 즉시 필터링해 보세요.
-            </p>
+            <h2>공공기관 통합 채용 포털 &amp; ALIO 바로가기</h2>
+            <p>채용공고 탐색, 기관별 연봉·정원·신규채용 현황(ALIO) 조회, 자격증 일정 확인까지 원클릭으로 이동하세요.</p>
           </div>
+          <button type="button" class="btn btn-primary" id="btn-add-link">+ 나만의 즐겨찾기 추가</button>
+        </div>
 
-          <div class="filter-group" role="group" aria-label="카드 카테고리 필터">
-            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">전체</button>
-            <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">웹</button>
-            <button type="button" class="filter-btn" data-filter="design" aria-pressed="false">디자인</button>
-            <button type="button" class="filter-btn" data-filter="guide" aria-pressed="false">가이드</button>
+        <!-- 필수 공식 포털 6선 -->
+        <div class="official-portal-grid">
+          <a class="portal-card is-featured" href="https://job.alio.go.kr" target="_blank" rel="noopener noreferrer">
+            <div class="portal-card-top">
+              <span class="portal-tag tag-blue">필수 1순위</span>
+              <span class="portal-ext">job.alio.go.kr ↗</span>
+            </div>
+            <h3>잡알리오 (JOB-ALIO)</h3>
+            <p>기획재정부 운영 공공기관 채용정보시스템. 전 공기업·준정부기관 실시간 채용공고 및 연간 채용계획 통합 조회.</p>
+          </a>
+
+          <a class="portal-card is-featured" href="https://www.alio.go.kr" target="_blank" rel="noopener noreferrer">
+            <div class="portal-card-top">
+              <span class="portal-tag tag-navy">경영공시</span>
+              <span class="portal-ext">alio.go.kr ↗</span>
+            </div>
+            <h3>알리오 (ALIO)</h3>
+            <p>공공기관 신입 초봉, 평균 보수, 신규 채용 인원, 복리후생, 임직원 수 등 기업분석 필수 공식 데이터 열람.</p>
+          </a>
+
+          <a class="portal-card" href="https://job.cleaneye.go.kr" target="_blank" rel="noopener noreferrer">
+            <div class="portal-card-top">
+              <span class="portal-tag tag-emerald">지방공기업</span>
+              <span class="portal-ext">job.cleaneye.go.kr ↗</span>
+            </div>
+            <h3>클린아이 잡플러스</h3>
+            <p>서울교통공사, SH공사, 부산교통공사 등 전국 지방공기업·출자출연기관 통합 채용정보 및 경영공시.</p>
+          </a>
+
+          <a class="portal-card" href="https://www.gojobs.go.kr" target="_blank" rel="noopener noreferrer">
+            <div class="portal-card-top">
+              <span class="portal-tag tag-amber">국가기관</span>
+              <span class="portal-ext">gojobs.go.kr ↗</span>
+            </div>
+            <h3>나라일터</h3>
+            <p>인사혁신처 주관 중앙부처·소속기관·공공부문 경력채용, 개방형 직위, 청년인턴 공고 확인.</p>
+          </a>
+
+          <a class="portal-card" href="https://www.work24.go.kr" target="_blank" rel="noopener noreferrer">
+            <div class="portal-card-top">
+              <span class="portal-tag tag-slate">고용·인턴</span>
+              <span class="portal-ext">work24.go.kr ↗</span>
+            </div>
+            <h3>고용24 (구 워크넷)</h3>
+            <p>공공기관 체험형 청년인턴, 국민취업지원제도, 직업훈련 및 취업지원 프로그램 통합 조회.</p>
+          </a>
+
+          <a class="portal-card" href="https://www.q-net.or.kr" target="_blank" rel="noopener noreferrer">
+            <div class="portal-card-top">
+              <span class="portal-tag tag-purple">가산점 자격</span>
+              <span class="portal-ext">q-net.or.kr ↗</span>
+            </div>
+            <h3>큐넷 (Q-Net)</h3>
+            <p>전기기사·정보처리기사·토목기사 등 공기업 직렬별 필수·가산점 국가기술자격증 시험일정 및 원서접수.</p>
+          </a>
+        </div>
+
+        <!-- 나만의 커스텀 즐겨찾기 -->
+        <div class="card custom-links-section">
+          <div class="section-subhead">
+            <div>
+              <h3>나만의 취업 즐겨찾기 링크</h3>
+              <p>자주 방문하는 공기업 채용관, 스터디 카페, 유튜브 채널, 자소서 노션 링크 등을 저장해 두세요.</p>
+            </div>
           </div>
+          <div class="custom-links-grid" id="custom-links-grid"></div>
         </div>
 
-        <div class="card-grid card-grid-3" id="project-grid">
-          <article class="card project-card" data-category="web">
-            <div class="card-meta">
-              <span class="tag">웹</span>
-              <span class="meta-note">HTML · CSS · JS</span>
+        <!-- 분야별 주요 공기업 공식 채용관 디렉터리 -->
+        <div class="card directory-section">
+          <div class="section-subhead">
+            <div>
+              <h3>분야별 주요 공기업 공식 채용관 바로가기</h3>
+              <p>각 공기업 공식 채용 사이트 또는 잡알리오 기관 검색으로 바로 연결됩니다.</p>
             </div>
-            <h3>랜딩 페이지 베이스</h3>
-            <p>
-              히어로 배너, 핵심 특징, 카드 그리드, 푸터까지 한 페이지에 담은 기본 구조입니다.
-            </p>
-          </article>
-
-          <article class="card project-card" data-category="design">
-            <div class="card-meta">
-              <span class="tag">디자인</span>
-              <span class="meta-note">CSS Variables</span>
-            </div>
-            <h3>일관된 디자인 토큰</h3>
-            <p>
-              색상, 여백, 그림자, 둥근 모서리를 CSS 변수로 관리해 스타일을 손쉽게 커스터마이즈할 수 있습니다.
-            </p>
-          </article>
-
-          <article class="card project-card" data-category="guide">
-            <div class="card-meta">
-              <span class="tag">가이드</span>
-              <span class="meta-note">GitHub Pages</span>
-            </div>
-            <h3>간편한 정적 배포</h3>
-            <p>
-              저장소 Settings &gt; Pages에서 브랜치 루트(<code>/</code>)를 선택하면 별도 설정 없이 바로 공개됩니다.
-            </p>
-          </article>
-
-          <article class="card project-card" data-category="web">
-            <div class="card-meta">
-              <span class="tag">웹</span>
-              <span class="meta-note">Accessibility</span>
-            </div>
-            <h3>키보드 접근성 고려</h3>
-            <p>
-              본문 바로가기 링크, 명확한 포커스 링, <code>aria</code> 속성과 ESC 메뉴 닫기를 지원합니다.
-            </p>
-          </article>
-
-          <article class="card project-card" data-category="design">
-            <div class="card-meta">
-              <span class="tag">디자인</span>
-              <span class="meta-note">Responsive Grid</span>
-            </div>
-            <h3>유연한 카드 그리드</h3>
-            <p>
-              카드 개수를 늘리거나 줄여도 여백과 정렬이 깨지지 않도록 그리드 규칙을 구성했습니다.
-            </p>
-          </article>
-
-          <article class="card project-card" data-category="guide">
-            <div class="card-meta">
-              <span class="tag">가이드</span>
-              <span class="meta-note">Zero Secrets</span>
-            </div>
-            <h3>클라이언트 전용 동작</h3>
-            <p>
-              서버 호출이나 인증 키 없이 동작하므로 공개 저장소에 그대로 커밋해도 안전합니다.
-            </p>
-          </article>
+            <div class="directory-filter-pills" id="directory-filter-pills"></div>
+          </div>
+          <div class="directory-grid" id="directory-grid"></div>
         </div>
-
-        <p class="empty-state" id="empty-state" hidden>선택한 카테고리에 표시할 카드가 없습니다.</p>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="contact" aria-labelledby="contact-title">
-      <div class="container">
-        <div class="section-heading">
-          <p class="section-kicker">Contact</p>
-          <h2 id="contact-title">빠른 메모 &amp; 링크</h2>
-          <p class="section-subtitle">
-            정적 페이지이므로 입력 내용은 서버로 전송되지 않으며, 브라우저에서 텍스트를 정리해 복사할 수 있습니다.
-          </p>
-        </div>
-
-        <div class="card-grid card-grid-2">
-          <article class="card contact-card">
-            <h3>저장소 정보</h3>
-            <p>
-              코드 수정이나 콘텐츠 추가는 GitHub 저장소에서 관리할 수 있습니다.
-            </p>
-            <div class="link-list">
-              <a
-                class="btn btn-secondary"
-                href="https://github.com/jay2501-cyber/sunny-jay3"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub 저장소 열기
-              </a>
-            </div>
-          </article>
-
-          <form class="card contact-form" id="memo-form" novalidate>
-            <h3>메시지 초안 만들기</h3>
-            <div class="form-field">
-              <label for="sender-name">이름</label>
-              <input id="sender-name" name="name" type="text" placeholder="홍길동" autocomplete="name" required />
-            </div>
-            <div class="form-field">
-              <label for="sender-message">내용</label>
-              <textarea id="sender-message" name="message" rows="3" placeholder="전달할 내용을 입력해 주세요." required></textarea>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary">초안 복사하기</button>
-              <button type="reset" class="btn btn-secondary">초기화</button>
-            </div>
-            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="current-year">2026</span> sunny-jay3. Built for GitHub Pages.</p>
-      <a class="footer-top-link" href="#top">맨 위로 ↑</a>
+      <p><strong>공취허브</strong> · 나만의 공기업 취업정보 &amp; D-Day 캘린더</p>
+      <p class="footer-note">초기 등록된 공고 일정은 체험용 예시 데이터이며, 상단 <strong>공고 등록</strong> 및 <strong>백업/복원</strong>으로 내 일정에 맞게 자유롭게 편집할 수 있습니다.</p>
     </div>
   </footer>
 
-  <button
-    type="button"
-    class="back-to-top"
-    id="back-to-top"
-    aria-label="맨 위로 이동"
-    hidden
-  >
-    ↑
-  </button>
+  <!-- =========================================================
+       MODAL 1: 공고 등록 / 수정
+       ========================================================= -->
+  <div class="modal-backdrop" id="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="job-modal-eyebrow">NEW POSTING</span>
+          <h2 id="job-modal-title">새 채용공고 등록</h2>
+        </div>
+        <button type="button" class="btn btn-icon modal-close" data-close-modal="job-modal" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="job-form" class="modal-body" novalidate>
+        <input type="hidden" id="job-id" />
+
+        <!-- 빠른 기관 프리셋 선택 -->
+        <div class="preset-bar">
+          <label for="job-preset">주요 공기업 자동입력</label>
+          <select id="job-preset">
+            <option value="">직접 입력 (선택 시 분야·근무지·URL 자동 채움)</option>
+          </select>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="job-org">기관명 <span class="req">*</span></label>
+            <input type="text" id="job-org" required placeholder="예: 한국전력공사" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-category">분야 <span class="req">*</span></label>
+            <select id="job-category" required>
+              <option value="에너지·발전">에너지·발전</option>
+              <option value="SOC·교통·건설">SOC·교통·건설</option>
+              <option value="금융·기금">금융·기금</option>
+              <option value="보건·복지·연금">보건·복지·연금</option>
+              <option value="행정·산업·연구">행정·산업·연구</option>
+              <option value="IT·방송·통신">IT·방송·통신</option>
+            </select>
+          </div>
+
+          <div class="form-field span-2">
+            <label for="job-title">공고명 <span class="req">*</span></label>
+            <input type="text" id="job-title" required placeholder="예: 2027년 상반기 대졸수준 신입사원 공개채용" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-type">채용유형</label>
+            <select id="job-type">
+              <option value="신입(정규직)">신입(정규직)</option>
+              <option value="채용형 인턴">채용형 인턴</option>
+              <option value="체험형 인턴">체험형 인턴</option>
+              <option value="경력·전문직">경력·전문직</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="job-status">내 지원 상태</label>
+            <select id="job-status">
+              <option value="관심">관심</option>
+              <option value="서류준비">서류준비</option>
+              <option value="지원완료">지원완료</option>
+              <option value="필기/면접">필기/면접</option>
+              <option value="최종합격">최종합격</option>
+              <option value="보류">보류</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="job-start-date">접수 시작일</label>
+            <input type="date" id="job-start-date" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-deadline">서류 마감일 <span class="req">*</span></label>
+            <input type="date" id="job-deadline" required />
+          </div>
+
+          <div class="form-field">
+            <label for="job-exam-date">필기 예정일 (선택)</label>
+            <input type="date" id="job-exam-date" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-positions">모집 직렬 / 분야</label>
+            <input type="text" id="job-positions" placeholder="예: 사무, 전기, ICT, 토목" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-headcount">채용 인원</label>
+            <input type="text" id="job-headcount" placeholder="예: 150명 / 00명" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-location">근무 지역</label>
+            <input type="text" id="job-location" placeholder="예: 전남 나주 / 전국 순환" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-salary">참고 신입 초봉 (만원, 숫자 또는 문구)</label>
+            <input type="text" id="job-salary" placeholder="예: 4,300만원대" />
+          </div>
+
+          <div class="form-field">
+            <label for="job-ncs">필기 과목 / 전형 요약</label>
+            <input type="text" id="job-ncs" placeholder="예: NCS 50문항 + 전공(경영/경제)" />
+          </div>
+
+          <div class="form-field span-2">
+            <label for="job-url">채용공고 URL (잡알리오 또는 공식 채용관)</label>
+            <input type="url" id="job-url" placeholder="https://job.alio.go.kr/..." />
+          </div>
+
+          <div class="form-field span-2">
+            <label for="job-notes">나만의 메모 (자격요건, 가산점, 자소서 포인트)</label>
+            <textarea id="job-notes" rows="3" placeholder="예: 토익 700점 이상 필수, 한능검 1급/컴활 1급 가산점, 자소서 3번 문항 직무경험 강조"></textarea>
+          </div>
+
+          <div class="form-field span-2">
+            <label class="checkbox-inline" for="job-bookmarked">
+              <input type="checkbox" id="job-bookmarked" />
+              <span>★ 이 공고를 북마크(관심 공고)로 고정하기</span>
+            </label>
+          </div>
+        </div>
+
+        <p class="form-error" id="job-form-error" role="alert" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="job-modal">취소</button>
+          <button type="submit" class="btn btn-primary" id="job-submit-btn">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: 공고 상세 보기 & 빠른 메모/상태 변경
+       ========================================================= -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="detail-head-meta">
+          <div class="detail-badges" id="detail-badges"></div>
+          <p class="detail-org" id="detail-org"></p>
+          <h2 id="detail-title">공고 상세</h2>
+        </div>
+        <div class="detail-head-actions">
+          <button type="button" class="btn btn-icon star-toggle-btn" id="detail-star-btn" aria-label="북마크 토글" title="북마크">★</button>
+          <button type="button" class="btn btn-icon modal-close" data-close-modal="detail-modal" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body detail-body">
+        <!-- 일정 타임라인 바 -->
+        <div class="detail-schedule-grid" id="detail-schedule"></div>
+
+        <!-- 핵심 스펙 정보 -->
+        <dl class="detail-meta-grid" id="detail-meta-grid"></dl>
+
+        <!-- 내 지원 상태 빠른 전환 -->
+        <div class="detail-status-box">
+          <span class="detail-section-label">내 지원 상태 (클릭해 바로 변경)</span>
+          <div class="status-pill-group" id="detail-status-pills"></div>
+        </div>
+
+        <!-- 인라인 메모 편집 -->
+        <div class="detail-notes-box">
+          <div class="detail-notes-head">
+            <label for="detail-notes-input" class="detail-section-label">나만의 취업 메모 (가산점 · 자소서 · 면접 기록)</label>
+            <span class="notes-saved-badge" id="notes-saved-badge" hidden>저장됨</span>
+          </div>
+          <textarea id="detail-notes-input" rows="4" placeholder="이 공고에 대한 어학 기준, 가산점 자격증, 자소서 문항 등을 자유롭게 적어두세요."></textarea>
+        </div>
+
+        <!-- 외부 링크 -->
+        <div class="detail-external-links" id="detail-external-links"></div>
+      </div>
+
+      <div class="modal-footer modal-footer-between">
+        <button type="button" class="btn btn-danger-ghost" id="detail-delete-btn">공고 삭제</button>
+        <div class="footer-right-actions">
+          <button type="button" class="btn btn-secondary" id="detail-edit-btn">정보 수정</button>
+          <button type="button" class="btn btn-primary" data-close-modal="detail-modal">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: 나만의 즐겨찾기 링크 추가
+       ========================================================= -->
+  <div class="modal-backdrop" id="link-modal" role="dialog" aria-modal="true" aria-labelledby="link-modal-title" hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">BOOKMARK LINK</span>
+          <h2 id="link-modal-title">나만의 즐겨찾기 추가</h2>
+        </div>
+        <button type="button" class="btn btn-icon modal-close" data-close-modal="link-modal" aria-label="닫기">✕</button>
+      </div>
+      <form id="link-form" class="modal-body" novalidate>
+        <div class="form-field">
+          <label for="link-name">사이트 이름 <span class="req">*</span></label>
+          <input type="text" id="link-name" required placeholder="예: 공기업 준비 카페 / 한전 채용관" />
+        </div>
+        <div class="form-field">
+          <label for="link-url">URL <span class="req">*</span></label>
+          <input type="url" id="link-url" required placeholder="https://..." />
+        </div>
+        <div class="form-field">
+          <label for="link-tag">분류 태그</label>
+          <input type="text" id="link-tag" placeholder="예: 채용관, NCS, 스터디, 기업분석" />
+        </div>
+        <div class="form-field">
+          <label for="link-desc">간단한 설명</label>
+          <input type="text" id="link-desc" placeholder="예: 매주 월요일 공고 업데이트 확인" />
+        </div>
+        <p class="form-error" id="link-form-error" role="alert" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="link-modal">취소</button>
+          <button type="submit" class="btn btn-primary">추가하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: 데이터 백업 / 복원 / 초기화
+       ========================================================= -->
+  <div class="modal-backdrop" id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">LOCAL STORAGE SYNC</span>
+          <h2 id="backup-modal-title">데이터 백업 및 복원</h2>
+        </div>
+        <button type="button" class="btn btn-icon modal-close" data-close-modal="backup-modal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body backup-body">
+        <p class="backup-desc">
+          등록한 공고, 북마크, 지원 상태, 나만의 즐겨찾기 링크는 브라우저에 자동 저장됩니다. 다른 PC로 옮기거나 안전하게 보관하려면 JSON 파일로 백업하세요.
+        </p>
+
+        <div class="backup-stat-box" id="backup-stat-box"></div>
+
+        <div class="backup-actions">
+          <button type="button" class="btn btn-primary btn-block" id="btn-export-json">
+            JSON 파일로 백업 다운로드
+          </button>
+
+          <label class="btn btn-secondary btn-block file-upload-btn" for="input-import-json">
+            JSON 백업 파일 불러오기 (복원)
+            <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+          </label>
+        </div>
+
+        <div class="backup-danger-zone">
+          <p class="danger-title">데이터 초기화</p>
+          <div class="danger-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-sample">샘플 데이터로 복구</button>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-clear-all">모든 공고 비우기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
