@@ -1565,7 +1565,298 @@ h1, h2, h3, h4, p {
 }
 
 /* ==========================================================================
-   View 3: Portals & Directory
+   View 3: ALIO 공공기관 리스트 현황
+   ========================================================================== */
+.alio-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.alio-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.alio-coverage-note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.alio-head h2 {
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.alio-head p {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+.alio-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.alio-summary-card {
+  padding: 18px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alio-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.alio-stat-card {
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color var(--transition), transform var(--transition), background-color var(--transition);
+}
+
+.alio-stat-card:hover {
+  border-color: var(--brand-blue);
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+
+.alio-stat-card.is-active {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 2px var(--brand-blue-soft);
+}
+
+.alio-stat-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.alio-stat-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.alio-stat-num small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-left: 3px;
+}
+
+.alio-stat-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.alio-dist-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alio-dist-bar {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  display: flex;
+  background: var(--bg-subtle);
+  gap: 2px;
+}
+
+.alio-dist-seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.seg-market { background: #1e62d0; }
+.seg-quasi-market { background: #0ea5e9; }
+.seg-fund { background: #7c3aed; }
+.seg-commissioned { background: #059669; }
+.seg-other { background: #94a3b8; }
+
+.alio-dist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.alio-dist-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alio-layout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.alio-layout-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* 기관유형 배지 */
+.org-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.otype-market { background: var(--brand-blue-soft); color: var(--brand-blue); }
+.otype-quasi-market { background: var(--accent-teal-soft); color: var(--accent-teal); }
+.otype-fund { background: var(--accent-purple-soft); color: var(--accent-purple); }
+.otype-commissioned { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+.otype-other { background: var(--bg-subtle); color: var(--text-secondary); }
+
+.alio-org-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.alio-org-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.alio-org-alias {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.col-alio-actions {
+  width: 290px;
+}
+
+.alio-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.alio-mini-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+
+.alio-mini-link:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+  background: var(--brand-blue-soft);
+}
+
+.alio-mini-link.is-add {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+  background: var(--brand-blue-soft);
+}
+
+.alio-mini-link.is-add:hover {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.alio-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.alio-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.alio-card:hover {
+  border-color: var(--brand-blue);
+  transform: translateY(-2px);
+}
+
+.alio-card.is-fav {
+  border-top: 3px solid var(--accent-amber);
+}
+
+.alio-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.alio-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+}
+
+/* ==========================================================================
+   View 4: Portals & Directory
    ========================================================================== */
 .portals-header {
   display: flex;
@@ -2275,6 +2566,12 @@ h1, h2, h3, h4, p {
   .directory-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .alio-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .alio-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 780px) {
@@ -2311,8 +2608,12 @@ h1, h2, h3, h4, p {
   .urgent-cards,
   .official-portal-grid,
   .custom-links-grid,
-  .directory-grid {
+  .directory-grid,
+  .alio-card-grid {
     grid-template-columns: 1fr;
+  }
+  .alio-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .form-grid,
   .detail-schedule-grid,

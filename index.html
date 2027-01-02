@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="./style.css" />
+  <script src="./alio-data.js" defer></script>
   <script src="./script.js" defer></script>
 </head>
 <body>
@@ -41,9 +42,13 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span>마감 캘린더</span>
         </button>
+        <button type="button" class="nav-tab" data-view="alio" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9 14h.01"/><path d="M15 14h.01"/></svg>
+          <span>ALIO 기관현황</span>
+        </button>
         <button type="button" class="nav-tab" data-view="portals" aria-pressed="false">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <span>ALIO·바로가기</span>
+          <span>포털 바로가기</span>
         </button>
       </nav>
 
@@ -79,8 +84,12 @@
             </p>
           </div>
           <div class="hero-quick-links" aria-label="공식 포털 빠른 이동">
-            <a class="quick-portal-chip is-primary" href="https://job.alio.go.kr" target="_blank" rel="noopener noreferrer">
+            <button type="button" class="quick-portal-chip is-primary" data-view-jump="alio">
               <span class="chip-dot"></span>
+              <span>ALIO 공공기관 현황 (342)</span>
+              <span class="ext-arrow" aria-hidden="true">→</span>
+            </button>
+            <a class="quick-portal-chip" href="https://job.alio.go.kr" target="_blank" rel="noopener noreferrer">
               <span>잡알리오 (JOB-ALIO)</span>
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </a>
@@ -90,10 +99,6 @@
             </a>
             <a class="quick-portal-chip" href="https://job.cleaneye.go.kr" target="_blank" rel="noopener noreferrer">
               <span>클린아이 지방공기업</span>
-              <span class="ext-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-portal-chip" href="https://www.gojobs.go.kr" target="_blank" rel="noopener noreferrer">
-              <span>나라일터</span>
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
@@ -341,7 +346,148 @@
       </section>
 
       <!-- =========================================================
-           VIEW 3: ALIO · 공기업 채용 바로가기 허브
+           VIEW 3: ALIO 공공기관 리스트 현황
+           ========================================================= -->
+      <section class="view-section" id="view-alio" aria-label="ALIO 공공기관 리스트 현황" hidden>
+        <div class="alio-head">
+          <div>
+            <div class="alio-eyebrow-row">
+              <span class="pill pill-type" id="alio-base-year">2026년 지정 기준</span>
+              <span class="alio-coverage-note" id="alio-coverage-note"></span>
+            </div>
+            <h2>ALIO 공공기관 지정 현황 &amp; 리스트</h2>
+            <p>공기업(시장형·준시장형), 준정부기관(기금관리형·위탁집행형), 주요 기타공공기관을 유형·주무부처·지역별로 조회하고 ALIO 공시·잡알리오 채용공고로 바로 이동하세요.</p>
+          </div>
+          <div class="alio-head-actions">
+            <a class="btn btn-secondary btn-sm" href="https://www.alio.go.kr/item/itemOrganList.do" target="_blank" rel="noopener noreferrer">
+              ALIO 공식 전체현황 ↗
+            </a>
+            <label class="btn btn-secondary btn-sm file-upload-btn" for="input-alio-csv" title="ALIO에서 내려받은 CSV 파일 업로드">
+              CSV 불러오기
+              <input type="file" id="input-alio-csv" accept=".csv,.tsv,text/csv" hidden />
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-alio-add">
+              + 기관 직접 추가
+            </button>
+          </div>
+        </div>
+
+        <!-- ALIO 공식 지정 현황 요약 카드 + 비율 바 -->
+        <div class="alio-summary-card card">
+          <div class="alio-stat-grid" id="alio-stat-grid"></div>
+          <div class="alio-dist-wrap">
+            <div class="alio-dist-bar" id="alio-dist-bar" aria-label="유형별 공공기관 구성 비율"></div>
+            <div class="alio-dist-legend" id="alio-dist-legend"></div>
+          </div>
+        </div>
+
+        <!-- 기관유형 탭 필터 -->
+        <div class="category-bar" role="tablist" aria-label="ALIO 기관유형 필터" id="alio-type-tabs"></div>
+
+        <!-- 검색 & 세부 필터 툴바 -->
+        <div class="filter-toolbar card">
+          <div class="search-box">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="alio-search"
+              placeholder="기관명, 영문약칭(KEPCO·LH·NHIS), 주무부처, 소재지 검색..."
+              aria-label="공공기관 검색"
+            />
+          </div>
+
+          <div class="filter-controls">
+            <select id="alio-filter-ministry" aria-label="주무부처 필터">
+              <option value="all">주무부처 전체</option>
+            </select>
+
+            <select id="alio-filter-category" aria-label="분야 필터">
+              <option value="all">분야 전체</option>
+              <option value="에너지·발전">에너지·발전</option>
+              <option value="SOC·교통·건설">SOC·교통·건설</option>
+              <option value="금융·기금">금융·기금</option>
+              <option value="보건·복지·연금">보건·복지·연금</option>
+              <option value="행정·산업·연구">행정·산업·연구</option>
+              <option value="IT·방송·통신">IT·방송·통신</option>
+            </select>
+
+            <select id="alio-filter-region" aria-label="본사 권역 필터">
+              <option value="all">본사 권역 전체</option>
+              <option value="수도권">수도권 (서울·경기·인천)</option>
+              <option value="강원">강원권</option>
+              <option value="충청">충청권 (대전·세종·충북·충남)</option>
+              <option value="영남">영남권 (부산·대구·울산·경북·경남)</option>
+              <option value="호남">호남권 (광주·전북·전남)</option>
+              <option value="제주">제주권</option>
+            </select>
+
+            <select id="alio-sort" aria-label="기관 정렬 기준">
+              <option value="type-asc">기관유형순</option>
+              <option value="name-asc">기관명 가나다순</option>
+              <option value="ministry-asc">주무부처순</option>
+              <option value="location-asc">소재지순</option>
+            </select>
+
+            <label class="toggle-chip" for="alio-fav-only">
+              <input type="checkbox" id="alio-fav-only" />
+              <span>★ 관심기관만</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 결과 헤더 & 보기 방식 -->
+        <div class="results-bar">
+          <div class="results-meta">
+            <span id="alio-results-count">검색 결과 <strong>0</strong>개 기관</span>
+            <button type="button" class="link-btn is-muted" id="btn-alio-reset" hidden>필터 초기화</button>
+          </div>
+          <div class="layout-switch" role="group" aria-label="ALIO 목록 보기 방식">
+            <button type="button" class="alio-layout-btn is-active" data-alio-layout="table" aria-pressed="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>현황표</span>
+            </button>
+            <button type="button" class="alio-layout-btn" data-alio-layout="grid" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <span>카드형</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ALIO 테이블 뷰 (기본) -->
+        <div class="job-table-wrap card" id="alio-table-wrap">
+          <table class="job-table alio-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-star">★</th>
+                <th scope="col">기관명</th>
+                <th scope="col">기관유형</th>
+                <th scope="col">주무부처</th>
+                <th scope="col">분야</th>
+                <th scope="col">본사 소재지</th>
+                <th scope="col" class="col-alio-actions">공시 · 채용 · 연동</th>
+              </tr>
+            </thead>
+            <tbody id="alio-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- ALIO 카드 뷰 -->
+        <div class="alio-card-grid" id="alio-card-grid" hidden></div>
+
+        <!-- ALIO 빈 상태 -->
+        <div class="empty-state card" id="alio-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">🏛️</div>
+          <h3>조건에 맞는 공공기관이 없습니다</h3>
+          <p>검색 조건을 초기화하거나, 아직 수록되지 않은 기타공공기관이라면 직접 추가하거나 ALIO CSV 파일을 불러올 수 있습니다.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-secondary" id="btn-alio-empty-reset">필터 초기화</button>
+            <button type="button" class="btn btn-primary" id="btn-alio-empty-add">+ 기관 직접 추가</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 4: ALIO · 공기업 채용 바로가기 허브
            ========================================================= -->
       <section class="view-section" id="view-portals" aria-label="공기업 채용 포털 바로가기" hidden>
         <div class="portals-header">
@@ -708,6 +854,80 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: ALIO 공공기관 직접 추가
+       ========================================================= -->
+  <div class="modal-backdrop" id="alio-add-modal" role="dialog" aria-modal="true" aria-labelledby="alio-add-title" hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">ALIO DIRECTORY</span>
+          <h2 id="alio-add-title">공공기관 직접 추가</h2>
+        </div>
+        <button type="button" class="btn btn-icon modal-close" data-close-modal="alio-add-modal" aria-label="닫기">✕</button>
+      </div>
+      <form id="alio-add-form" class="modal-body" novalidate>
+        <div class="form-field">
+          <label for="alio-in-name">기관명 <span class="req">*</span></label>
+          <input type="text" id="alio-in-name" required placeholder="예: 한국원자력통제기술원" />
+        </div>
+        <div class="form-field">
+          <label for="alio-in-alias">약칭 / 별칭 (선택)</label>
+          <input type="text" id="alio-in-alias" placeholder="예: KINAC" />
+        </div>
+        <div class="form-field">
+          <label for="alio-in-type">기관유형</label>
+          <select id="alio-in-type">
+            <option value="시장형 공기업">시장형 공기업</option>
+            <option value="준시장형 공기업">준시장형 공기업</option>
+            <option value="기금관리형 준정부">기금관리형 준정부</option>
+            <option value="위탁집행형 준정부">위탁집행형 준정부</option>
+            <option value="기타공공기관" selected>기타공공기관</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="alio-in-ministry">주무부처</label>
+          <input type="text" id="alio-in-ministry" placeholder="예: 원자력안전위원회" />
+        </div>
+        <div class="form-field">
+          <label for="alio-in-category">분야</label>
+          <select id="alio-in-category">
+            <option value="에너지·발전">에너지·발전</option>
+            <option value="SOC·교통·건설">SOC·교통·건설</option>
+            <option value="금융·기금">금융·기금</option>
+            <option value="보건·복지·연금">보건·복지·연금</option>
+            <option value="행정·산업·연구" selected>행정·산업·연구</option>
+            <option value="IT·방송·통신">IT·방송·통신</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="alio-in-region">본사 권역</label>
+          <select id="alio-in-region">
+            <option value="수도권">수도권</option>
+            <option value="강원">강원</option>
+            <option value="충청">충청</option>
+            <option value="영남">영남</option>
+            <option value="호남">호남</option>
+            <option value="제주">제주</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="alio-in-location">본사 소재지</label>
+          <input type="text" id="alio-in-location" placeholder="예: 대전 유성" />
+        </div>
+        <div class="form-field">
+          <label for="alio-in-url">공식 홈페이지 URL</label>
+          <input type="url" id="alio-in-url" placeholder="https://..." />
+        </div>
+        <p class="form-error" id="alio-form-error" role="alert" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="alio-add-modal">취소</button>
+          <button type="submit" class="btn btn-primary">추가하기</button>
+        </div>
+      </form>
     </div>
   </div>
 
